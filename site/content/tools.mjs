@@ -1,0 +1,46 @@
+const f=(name,fr,en,min=0)=>({name,labels:[fr,en],min});
+const tools = [
+  {slug:['simulateur-financement','finance'], title:['Comparer deux financements','Compare two finance offers'],
+    intro:['Renseignez deux offres sur une même durée. Utilisez les montants de vos devis et incluez les frais de fin de contrat.','Enter two offers over the same period. Use actual quote figures and include any end-of-contract costs.'],
+    kind:'finance',two:true,fields:[f('upfront','Versement initial (€)','Upfront payment (€)'),f('payment','Mensualité (€)','Monthly payment (€)'),f('months','Nombre de mensualités','Number of payments',1),f('extra','Frais et paiement final (€)','Fees and final payment (€)'),f('resale','Valeur estimée du véhicule conservé en fin de période, sinon 0 (€)','Estimated value of the car you own at the end, otherwise 0 (€)')],
+    note:['Pour une LOA, intégrez le rachat seulement si vous envisagez de lever l’option. Comparez les autres frais d’usage séparément.','Include a lease purchase option only when you intend to exercise it. Compare other running costs separately.']},
+  {slug:['simulateur-carburant','energy'],title:['Comparer deux coûts d’énergie','Compare two energy costs'],
+    intro:['Comparez deux voitures sur le même trajet annuel en utilisant votre consommation et vos prix de carburant ou de recharge.','Compare two cars over the same annual distance using your own consumption and energy prices.'],
+    kind:'energy',two:true,shared:[f('distance','Distance annuelle (km)','Annual distance (km)',1)],fields:[f('consumption','Consommation aux 100 km (litres ou kWh)','Consumption per 100 km (litres or kWh)',0.01),f('price','Prix du litre ou du kWh (€)','Price per litre or kWh (€)',0.001)],
+    note:['Pour comparer recharge à domicile et borne publique, saisissez la même consommation en kWh aux 100 km dans les deux offres, puis vos deux prix du kWh. Utilisez une consommation mesurée à la prise si possible.','To compare home and public charging, enter the same kWh per 100 km in both offers and use the two different prices per kWh. Use consumption measured at the charge point where available.']},
+  {slug:['simulateur-cout-utilisation','running-cost'],title:['Combien vous coûte une voiture par mois ?','What does a car cost you per month?'],
+    intro:['Additionnez les coûts sur votre durée de détention, puis déduisez le prix de revente envisagé.','Add the costs over your ownership period, then deduct your estimated resale price.'],
+    kind:'ownership',fields:[f('purchase','Prix livré (€)','Delivered purchase price (€)',0.01),f('resale','Valeur de revente supposée (€)','Estimated resale value (€)'),f('months','Durée de détention (mois)','Ownership period (months)',1),f('ongoing','Énergie, entretien et assurance annuels (€)','Annual energy, maintenance and insurance (€)'),f('finance','Frais et intérêts sur toute la période (€)','Fees and interest over the whole period (€)')],
+    note:['Comptez seulement les intérêts et frais du financement dans le dernier champ. Le capital est déjà inclus dans le prix du véhicule.','Only include interest and finance fees in the last field. The car price already includes the principal.']},
+  {slug:['calculateur-decote','depreciation'],title:['Estimer la décote de votre voiture','Estimate your car’s depreciation'],
+    intro:['Choisissez un prix d’achat et une valeur de revente hypothétique pour voir l’impact sur votre coût mensuel.','Choose a purchase price and an assumed resale value to see how depreciation affects your monthly budget.'],
+    kind:'depreciation',fields:[f('purchase','Prix d’achat (€)','Purchase price (€)',0.01),f('resale','Prix de revente envisagé (€)','Estimated resale price (€)'),f('months','Durée de détention (mois)','Ownership period (months)',1)],
+    note:['Appuyez votre valeur de revente sur plusieurs annonces comparables. Le résultat varie directement avec cette hypothèse.','Base your resale estimate on several comparable listings. Your result changes directly with this assumption.']}
+];
+const registration={slug:['simulateur-carte-grise','french-registration'],title:['Estimer le coût de la carte grise','Estimate French registration costs'],intro:['Munissez-vous du certificat d’immatriculation du véhicule, de sa date de première circulation et du département de votre domicile. Le simulateur officiel applique les règles en vigueur.','Have the vehicle’s registration certificate, first-registration date and French département ready. The official calculator applies the current rules.']};
+const delivered={slug:['comparateur-vehicules','delivered-cost'],title:['Comparer deux offres livrées','Compare two delivered offers'],intro:['Rapprochez le coût livré en Europe et celui d’un véhicule équivalent sur votre marché.','Compare the delivered European price with an equivalent offer in your home market.']};
+const pages=[];
+const indexPath=i=>i?'/en/tools/':'/outils/';
+const path=(t,i)=>t===delivered?(i?'/en/calculator/':'/comparateur/'):indexPath(i)+t.slug[i]+'/';
+function header(i,title,intro){
+  return '<header class="ed-head wrap"><nav aria-label="'+(i?'Breadcrumb':'Fil d’Ariane')+'" class="ed-crumb"><a href="'+(i?'/en/':'/')+'">Doitz</a><span aria-hidden="true">/</span><a href="'+indexPath(i)+'">'+(i?'Tools':'Outils')+'</a></nav><h1>'+title+'</h1><p>'+intro+'</p></header>';
+}
+function input(field,i,suffix=''){
+  return '<label>'+field.labels[i]+'<input required type="number" step="'+(['months','distance'].includes(field.name)?'1':'any')+'" min="'+field.min+'" name="'+field.name+suffix+'" inputmode="'+(['months','distance'].includes(field.name)?'numeric':'decimal')+'"></label>';
+}
+for(const i of [0,1]){
+  const lang=i?'en':'fr', other=1-i;
+  for(const t of tools){
+    const shared=(t.shared||[]).map(field=>input(field,i)).join('');
+    const formFields=t.two?[1,2].map(n=>'<fieldset><legend>'+(i?'Offer ':'Offre ')+n+'</legend>'+t.fields.map(field=>input(field,i,n)).join('')+'</fieldset>').join(''):t.fields.map(field=>input(field,i)).join('');
+    const title=t.title[i], description=t.intro[i];
+    pages.push({lang,path:path(t,i),alternate:path(t,other),title,description,html:header(i,title,description)+
+      '<div class="ed-main wrap"><p class="ed-tool-note">'+t.note[i]+'</p><form class="ed-tool-form" data-tool="'+t.kind+'" hidden>'+shared+'<div class="ed-tool-fields">'+formFields+'</div><button class="button primary" type="submit">'+(i?'Calculate':'Calculer')+'</button><output aria-live="polite"></output></form><noscript><p>'+(i?'Enable JavaScript to run this calculator in your browser.':'Activez JavaScript pour effectuer le calcul dans votre navigateur.')+'</p></noscript><p class="ed-back"><a class="ed-link" href="'+(i?'/en/project/':'/projet/')+'?intent=search">'+(i?'Discuss this budget with Matthieu':'Échanger avec Matthieu sur ce budget')+'</a></p></div><script src="/assets/tool-calculations.js" defer></script>'});
+  }
+  const title=registration.title[i],description=registration.intro[i];
+  pages.push({lang,path:path(registration,i),alternate:path(registration,other),title,description,html:header(i,title,description)+'<div class="ed-main wrap"><p class="ed-tool-note">'+(i?'Include the resulting total once in your delivered-cost comparison. If a case is outside the simulator’s scope, keep the amount pending until it is confirmed.':'Reportez le total une seule fois dans votre comparatif de coût livré. Si votre situation dépasse le périmètre du simulateur, laissez le montant à confirmer.')+'</p><div class="ed-actions"><a class="button primary" href="https://www.service-public.gouv.fr/simulateur/calcul/cout-certificat-immatriculation">'+(i?'Open the official simulator (French)':'Accéder au simulateur officiel')+'</a><a class="ed-link" href="'+path(delivered,i)+'">'+(i?'Compare delivered prices':'Comparer les coûts livrés')+'</a></div></div>'});
+  const hubTitle=i?'Car buying calculators':'Les outils du budget automobile';
+  const hubDescription=i?'Estimate the costs of buying, owning and financing a vehicle using your own figures.':'Estimez le coût d’achat, de détention et de financement d’un véhicule avec vos propres chiffres.';
+  pages.push({lang,path:indexPath(i),alternate:indexPath(other),title:hubTitle,description:hubDescription,html:header(i,hubTitle,hubDescription)+'<div class="ed-main wrap"><ul class="ed-guide-list">'+[delivered,registration,...tools].map(t=>'<li><a href="'+path(t,i)+'"><h3>'+t.title[i]+'</h3><p>'+t.intro[i]+'</p></a></li>').join('')+'</ul></div>'});
+}
+export function toolsPages(){return pages;}
