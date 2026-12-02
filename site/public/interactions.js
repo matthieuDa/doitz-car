@@ -4,6 +4,7 @@
   const label = (fr, english) => en ? english : fr;
   const formatMoney = new Intl.NumberFormat(en ? 'en-IE' : 'fr-FR', {style:'currency', currency:'EUR', maximumFractionDigits:2, minimumFractionDigits:0});
   const money = n => formatMoney.format(n);
+  const percent = new Intl.NumberFormat(en ? 'en-IE' : 'fr-FR', {style:'percent', maximumFractionDigits:1});
   const fields = ['local', 'abroad', 'fee', 'tax', 'other'];
   const amountNames = [
     label('Offre locale', 'Local offer'), label('Véhicule européen', 'European car'),
@@ -11,6 +12,13 @@
   ];
 
   function setupCalculator(form) {
+    const query = new URLSearchParams(location.search);
+    for (const key of ['local', 'abroad']) {
+      const value = query.get(key);
+      if (value && /^\d{1,8}(?:\.\d{1,2})?$/.test(value) && Number(value) > 0) {
+        form.elements[key].value = value;
+      }
+    }
     const total = document.querySelector('#cost-total');
     const detail = document.querySelector('#cost-detail');
     const difference = document.querySelector('#cost-difference');
@@ -38,11 +46,12 @@
         ? label('Total estimé, tous les postes renseignés.','Estimated total, all cost items supplied.')
         : label('Sous-total provisoire. À confirmer : ', 'Provisional subtotal. Still to confirm: ') + amountNames.filter((_,i) => values[i] === null).join(', ') + '.';
       if (known) {
+        const amount = `${money(Math.abs(delta))} (${percent.format(Math.abs(delta) / local)})`;
         difference.textContent = delta === 0
           ? label('Les deux options reviennent au même prix.', 'Both options cost the same.')
           : delta > 0
-            ? label('Gain estimé par rapport à l’offre locale : ', 'Estimated saving against the local offer: ') + money(delta) + '.'
-            : label('Surcoût estimé par rapport à l’offre locale : ', 'Estimated additional cost against the local offer: ') + money(-delta) + '.';
+            ? label('Gain estimé par rapport à l’offre locale : ', 'Estimated saving against the local offer: ') + amount + '.'
+            : label('Surcoût estimé par rapport à l’offre locale : ', 'Estimated additional cost against the local offer: ') + amount + '.';
         difference.hidden = false;
       }
       const url = new URL(baseLink, location.href);

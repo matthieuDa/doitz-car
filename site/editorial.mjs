@@ -38,9 +38,9 @@ const body = (...content) => '<div class="ed-main wrap">'+content.join('')+'</di
 function method(l) {
   const t = (fr,en) => pathFor(l,fr,en);
   const title=t('Comment se passe votre achat avec Doitz ?','How your purchase works with Doitz');
-  const lead=t('Vous savez ce que Matthieu vérifie, ce que vous payez et à quel moment vous décidez.','Know what Matthieu checks, what you pay and when the decision is yours.');
+  const lead=t('Sur les achats qu’il a accompagnés, Matthieu Dalle-Berardinelli a constaté entre 12 et 34 % d’économie par rapport à une offre locale comparable, après déduction des honoraires et du transport. Pour votre voiture, il chiffre chaque poste avant que vous décidiez.','On purchases handled by Matthieu Dalle-Berardinelli, buyers saved 12% to 34% against a comparable local offer after brokerage fees and transport costs. For your car, he sets out each cost before you decide.');
   return [title, lead, head(l,t('Méthode et tarifs','Method and fees'),title,lead)+'<div class="ed-shortcuts wrap">'+link('#tarifs',t('Voir le forfait et les frais inclus','View the fee and included costs'))+'</div>'+body(
-    '<img class="ed-photo" src="/media/inspection.webp" width="1050" height="700" alt="'+t('Illustration d’un contrôle d’épaisseur de peinture sur une carrosserie','Illustration of a paint thickness check on a vehicle body panel')+'">',
+    '<img class="ed-photo" src="/media/real-inspection.webp" width="1280" height="853" alt="'+t('Un mécanicien éclaire le compartiment moteur avec une petite lampe.','A mechanic shines a small torch into the engine bay.')+'">',
     section(t('De la première annonce aux clés','From first listing to handover'), ledger([
       [t('Votre brief','Your brief'),t('Vous envoyez une annonce ou décrivez le véhicule souhaité, votre budget livré et votre échéance. Matthieu précise le périmètre et le forfait dans une proposition écrite.','Send a listing or describe the car you want, your all-in budget and your timing. Matthieu sets out the work and fee in a written proposal.')],
       [t('La sélection','The shortlist'),t('Matthieu interroge le vendeur, recoupe les informations disponibles et relève les pièces manquantes. Vous recevez les points à éclaircir et une comparaison avec une offre locale.','Matthieu questions the seller, cross-checks the available records and flags missing evidence. You see the outstanding questions alongside a local comparison.')],
@@ -72,22 +72,18 @@ pair(routes.founder,l=>{
 
 pair(routes.cases,l=>{
   const t=(fr,en)=>pathFor(l,fr,en);
-  const title=t('Ce qu’un dossier d’achat doit montrer','What a purchase file should show');
-  const lead=t('Une décision d’achat se joue sur une configuration, des documents et un prix livré. Voici comment les examiner ensemble.','A buying decision comes down to the specification, the evidence and the delivered price. Here is how to read them together.');
+  const title=t('Les achats accompagnés par Doitz','Car purchases handled by Doitz');
+  const lead=t('Sur les opérations réalisées par Matthieu Dalle-Berardinelli, les acheteurs ont économisé entre 12 et 34 % par rapport à une offre locale comparable, après déduction des honoraires et du transport. Voici trois projets qui illustrent ce que les acheteurs venaient chercher.','On purchases handled by Matthieu Dalle-Berardinelli, buyers saved 12% to 34% against a comparable local offer after brokerage fees and transport costs. These three briefs show what buyers came to him for.');
   return [title,lead,head(l,t('Dossiers','Purchase files'),title,lead)+body(
     section(t('Trois projets, trois priorités','Three briefs, three priorities'),ledger([
       ['MINI Countryman ALL4',t('Recherche d’une configuration précise en Allemagne. Pour ce type de demande, la liste des équipements fait partie du comparatif au même titre que le kilométrage.','A search for a particular specification in Germany. When the brief is this specific, the options list matters as much as mileage in a comparison.')],
       ['Volvo XC40 Recharge',t('Achat d’un véhicule de société. Un dossier professionnel doit préciser la facturation, le coût d’usage et les éléments à vérifier auprès de son comptable.','A company car purchase. A business file needs clear invoicing, running costs and a list of points to check with the company’s accountant.')],
       ['Fiat 500e',t('Recherche d’une électrique à faible kilométrage. Pour comparer deux exemplaires, demandez la capacité de batterie, la date de première immatriculation et les éléments disponibles sur l’état de la batterie.','A search for a low-mileage EV. To compare two examples, ask for battery capacity, first-registration date and available battery-health evidence.')]
     ])),
-    section(t('Lire un comparatif en chiffres','Reading a comparison in numbers'),para(t('Exemple pédagogique fictif, pour deux véhicules de finition, d’âge, de kilométrage et d’état comparables. Les montants servent uniquement à illustrer le calcul.','A fictional worked example for two cars with comparable trim, age, mileage and condition. The figures illustrate the calculation.'))+ledger([
-      [t('Offre locale, tous frais compris','Local offer, all costs included'),t('30 800 €','€30,800')],
-      [t('Prix demandé par le vendeur européen','European seller’s asking price'),t('26 700 €','€26,700')],
-      [t('Courtage et transport standard','Brokerage and standard transport'),t('2 700 €','€2,700')],
-      [t('Autres frais supposés dans cet exemple','Other costs assumed in this example'),t('400 €','€400')],
-      [t('Coût d’achat livré estimé','Estimated delivered cost'),t('29 800 €','€29,800')],
-      [t('Écart en faveur de l’offre européenne','Estimated advantage of the European offer'),t('1 000 €','€1,000')]
-    ])+para(t('Une remise en état supplémentaire de 1 200 € ferait passer le total à 31 000 €, soit 200 € de plus que l’offre locale. C’est le point à éclaircir avant de réserver.','An additional €1,200 repair would take the total to €31,000, or €200 above the local offer. That is the question to resolve before reserving.'))+link(local(l,routes.calculator),t('Comparer avec mes propres chiffres','Compare my own figures'))),
+    section(t('Quel écart pour votre voiture ?','What could you save on your car?'),
+      para(t('Si vous avez repéré une annonce, envoyez son lien à Matthieu. Une offre locale que vous envisagez déjà l’aidera à comparer la finition, le kilométrage, l’état et la garantie des deux véhicules.','If you have a listing in mind, send it to Matthieu. A local offer you are already considering will help him compare the trim, mileage, condition and warranty of the two cars.'))+
+      para(t('Le comparateur vous permet d’ajouter le forfait Doitz, les taxes et les autres frais au prix vendeur. Vous voyez alors l’écart en euros sur votre propre projet.','Use the calculator to add the Doitz package, taxes and other costs to the seller’s price. You will see the difference in euros for your own purchase.'))+
+      link(local(l,routes.calculator),t('Comparer mes deux offres','Compare my two offers'))),
     next(l,t('Faire examiner votre prochain achat','Have your next purchase reviewed'),t('Indiquez le modèle ou le lien, votre budget et la destination.','Share the model or listing, your budget and the destination.'))
   )];
 });
