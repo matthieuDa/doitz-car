@@ -1,16 +1,46 @@
 export const host = 'https://doitz.fr';
 export const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-function wordmark(home) { return `<a class="wordmark" href="${home}" aria-label="Doitz"><span class="brand-strokes" aria-hidden="true"></span>DOITZ</a>`; }
+
+function wordmark(home) {
+  return `<a class="wordmark" href="${home}" aria-label="Doitz"><span class="emblem" aria-hidden="true"><i></i><i></i><i></i></span><span>doitz<span class="brand-period">.</span></span></a>`;
+}
+
 export function renderPage(page) {
   const {lang, path, title, description, html, alternate, noindex} = page;
   const en = lang === 'en';
   const t = (fr,english) => en ? english : fr;
-  const home=en?'/en/':'/', project=t('/projet/','/en/project/'), privacy=t('/confidentialite/','/en/privacy/');
-  const nav = [[t('Méthode & tarifs','Method & fees'),t('/methode/','/en/method/')],[t('Dossiers','Buying files'),t('/dossiers/','/en/case-files/')],[t('Guides','Guides'),t('/guides/','/en/guides/')]];
-  const person=t('/matthieu/','/en/matthieu/');
+  const home = en ? '/en/' : '/';
+  const project = t('/projet/','/en/project/');
+  const privacy = t('/confidentialite/','/en/privacy/');
+  const person = t('/matthieu/','/en/matthieu/');
+  const nav = [
+    [t('Méthode & tarifs','Method & fees'),t('/methode/','/en/method/')],
+    [t('Dossiers','Case files'),t('/dossiers/','/en/case-files/')],
+    ['Guides',t('/guides/','/en/guides/')],
+    ['Matthieu',person]
+  ];
   const links = items => items.map(([name,url])=>`<a href="${url}"${url===path?' aria-current="page"':''}>${esc(name)}</a>`).join('');
-  const frPath = en ? alternate || '/' : path, enPath = en ? path : alternate || '/en/';
+  const frPath = en ? alternate || '/' : path;
+  const enPath = en ? path : alternate || '/en/';
   const altLinks = alternate && !noindex ? `<link rel="alternate" hreflang="fr" href="${host}${frPath}"><link rel="alternate" hreflang="en" href="${host}${enPath}"><link rel="alternate" hreflang="x-default" href="${host}${frPath}">` : '';
   const share = esc(`${title} | Doitz`);
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#191b1d"><title>${share}</title><meta name="description" content="${esc(description)}"><meta name="robots" content="${noindex || process.env.CONTEXT && process.env.CONTEXT!=='production'?'noindex,follow':'index,follow,max-image-preview:large'}"><link rel="canonical" href="${host}${path}">${altLinks}<meta property="og:type" content="website"><meta property="og:site_name" content="Doitz"><meta property="og:title" content="${share}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${host}${path}"><meta property="og:image" content="${host}/media/real-porsche-garage.webp"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="preload" as="font" href="/fonts/dm-sans-latin-wght-normal.woff2" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/editorial.css"><link rel="stylesheet" href="/forms.css"><script src="/navigation.js" defer></script>${[project,t('/comparateur/','/en/calculator/')].includes(path)?'<script src="/interactions.js" defer></script>':''}${path===home?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'ProfessionalService',name:'Doitz',url:host,description,areaServed:['France','Luxembourg'],telephone:'+33781727689',email:'matthieu+doitz-auto@zennest.io',founder:{'@type':'Person',name:'Matthieu Dalle-Berardinelli',url:host+person}})}</script>`:''}</head><body><a class="skip" href="#content">${t('Aller au contenu','Skip to content')}</a><header class="masthead"><div class="wrap mast-inner">${wordmark(home)}<span class="brand-descriptor">${t('Courtage automobile','European car brokerage')}</span><nav id="mast-nav" class="mast-nav" aria-label="${t('Navigation principale','Main navigation')}">${links(nav)}</nav><div class="locale" aria-label="${t('Langue','Language')}"><a hreflang="fr" lang="fr" href="${frPath}"${en?'':' aria-current="true"'} aria-label="Français">FR</a><span aria-hidden="true">/</span><a hreflang="en" lang="en" href="${enPath}"${en?' aria-current="true"':''} aria-label="English">EN</a></div><a class="mast-cta" href="${project}">${t('Parler à Matthieu','Talk to Matthieu')}</a><button type="button" class="menu-toggle" aria-expanded="false" aria-controls="mast-nav" aria-label="Menu">Menu</button></div></header><main id="content" tabindex="-1">${html}</main><footer class="footer"><div class="wrap footer-inner"><div class="footer-brand">${wordmark(home)}<small>${t('Courtage automobile en Europe','European car brokerage')}</small></div><div class="footlinks">${links([...nav,[t('Comparer deux offres','Compare two offers'),t('/comparateur/','/en/calculator/')],[t('Rencontrer Matthieu','Meet Matthieu'),person]])}</div><div class="footlinks">${links([[t('Parler de mon projet','Discuss my project'),project],['WhatsApp','https://wa.me/33781727689'],['+33 7 81 72 76 89','tel:+33781727689'],[t('Écrire à Matthieu','Email Matthieu'),'mailto:matthieu+doitz-auto@zennest.io']])}</div></div><div class="wrap foot-bottom"><span>© Doitz · Matthieu Dalle-Berardinelli</span><a href="${privacy}">${t('Contact et confidentialité','Contact and privacy')}</a></div></footer></body></html>`;
+  const schema = {'@context':'https://schema.org','@type':'ProfessionalService',name:'Doitz',url:host,description,areaServed:['France','Luxembourg'],telephone:'+33781727689',email:'matthieu+doitz-auto@zennest.io',founder:{'@type':'Person',name:'Matthieu Dalle-Berardinelli',url:host+person}};
+  const interactive = [project,t('/comparateur/','/en/calculator/')].includes(path);
+  return `<!doctype html><html lang="${lang}"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f7f5ef">
+<title>${share}</title><meta name="description" content="${esc(description)}"><meta name="robots" content="${noindex || process.env.CONTEXT && process.env.CONTEXT!=='production'?'noindex,follow':'index,follow,max-image-preview:large'}"><link rel="canonical" href="${host}${path}">${altLinks}
+<meta property="og:type" content="website"><meta property="og:site_name" content="Doitz"><meta property="og:title" content="${share}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${host}${path}"><meta property="og:image" content="${host}/media/road-cover.webp"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="preload" as="font" href="/fonts/dm-sans-latin-wght-normal.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/editorial.css"><link rel="stylesheet" href="/forms.css">
+<script src="/navigation.js" defer></script>${interactive?'<script src="/interactions.js" defer></script>':''}${path===home?`<script type="application/ld+json">${JSON.stringify(schema)}</script>`:''}</head>
+<body><a class="skip" href="#content">${t('Aller au contenu','Skip to content')}</a>
+<header class="masthead"><div class="wrap mast-inner">${wordmark(home)}
+<nav id="mast-nav" class="mast-nav" aria-label="${t('Navigation principale','Main navigation')}">${links(nav)}<a class="menu-project" href="${project}">${t('Parler à Matthieu','Talk to Matthieu')}</a></nav>
+<div class="mast-tools"><div class="locale" aria-label="${t('Langue','Language')}"><a hreflang="fr" lang="fr" href="${frPath}"${en?'':' aria-current="true"'} aria-label="Français">FR</a><span aria-hidden="true">/</span><a hreflang="en" lang="en" href="${enPath}"${en?' aria-current="true"':''} aria-label="English">EN</a></div>
+<a class="mast-cta" href="${project}">${t('Parler à Matthieu','Talk to Matthieu')}</a><button type="button" class="menu-toggle" aria-expanded="false" aria-controls="mast-nav" aria-label="Menu"><i></i><i></i></button></div></div></header>
+<main id="content" tabindex="-1">${html}</main>
+<footer class="footer"><div class="wrap footer-inner"><div class="footer-brand">${wordmark(home)}<p>${t('Courtage automobile européen','European car brokerage')}<br>France &amp; Luxembourg</p></div>
+<nav class="footlinks" aria-label="${t('Explorer Doitz','Explore Doitz')}">${links([...nav,[t('Comparer deux offres','Compare two offers'),t('/comparateur/','/en/calculator/')],[t('Outils d’achat','Buying tools'),t('/outils/','/en/tools/')]])}</nav>
+<div class="footlinks">${links([[t('Parler de mon projet','Discuss my project'),project],['WhatsApp','https://wa.me/33781727689'],['+33 7 81 72 76 89','tel:+33781727689'],[t('Écrire à Matthieu','Email Matthieu'),'mailto:matthieu+doitz-auto@zennest.io']])}</div></div>
+<div class="wrap foot-bottom"><span>© Doitz · Matthieu Dalle-Berardinelli</span><a href="${privacy}">${t('Contact et confidentialité','Contact and privacy')}</a></div></footer></body></html>`;
 }

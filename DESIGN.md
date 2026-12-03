@@ -1,5 +1,7 @@
 # Doitz · Identité web
 
-La couverture met en regard un résultat commercial précisément qualifié et une photographie automobile documentaire. Les photos illustrent le métier. Les résultats, le comparateur et les dossiers contiennent les preuves et les montants à leur emplacement naturel.
+L’accueil assemble une couverture de revue automobile et un comparatif de prix. La photographie de route occupe son propre cadre. Le résultat historique et sa base de calcul se lisent ensemble, y compris sur téléphone.
 
-La typographie Barlow Condensed donne du rythme aux titres et DM Sans assure la lecture du texte et du formulaire. Graphite, papier et orange servent respectivement de fond sombre, de surface de lecture et d’accent d’action. Sur mobile, la légende commerciale précède le cadrage photographique dédié. Les boutons conservent le même ordre au clavier et à l’écran.
+Barlow Condensed compose les titres, Instrument Serif italique donne une inflexion au titre d’ouverture et DM Sans assure la lecture des formulaires. Le papier ivoire, l’encre vert sapin et l’accent citron distinguent les contenus, les actions et les chiffres.
+
+Les étapes de la méthode adaptent le principe de l’accordéon « Editorial service list » d’ibrandify, consulté via 21st. Les lignes s’ouvrent au clavier ou au toucher avec les éléments HTML natifs. Les sources et licences des photographies et des polices figurent aux côtés des fichiers concernés.

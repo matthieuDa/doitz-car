@@ -22,8 +22,10 @@ const delivered={slug:['comparateur-vehicules','delivered-cost'],title:['Compare
 const pages=[];
 const indexPath=i=>i?'/en/tools/':'/outils/';
 const path=(t,i)=>t===delivered?(i?'/en/calculator/':'/comparateur/'):indexPath(i)+t.slug[i]+'/';
-function header(i,title,intro){
-  return '<header class="ed-head wrap"><nav aria-label="'+(i?'Breadcrumb':'Fil d’Ariane')+'" class="ed-crumb"><a href="'+(i?'/en/':'/')+'">Doitz</a><span aria-hidden="true">/</span><a href="'+indexPath(i)+'">'+(i?'Tools':'Outils')+'</a></nav><h1>'+title+'</h1><p>'+intro+'</p></header>';
+function header(i,title,intro,hub=false){
+  const label=i?'Calculators':'Outils';
+  const crumb=hub?'<span aria-current="page">'+label+'</span>':'<a href="'+indexPath(i)+'">'+label+'</a>';
+  return `<header class="ed-head wrap"><nav aria-label="${i?'Breadcrumb':'Fil d’Ariane'}" class="ed-crumb"><a href="${i?'/en/':'/'}">Doitz</a><span aria-hidden="true">/</span>${crumb}</nav><div class="ed-intro"><h1>${title}</h1><p>${intro}</p></div></header>`;
 }
 function input(field,i,suffix=''){
   return '<label>'+field.labels[i]+'<input required type="number" step="'+(['months','distance'].includes(field.name)?'1':'any')+'" min="'+field.min+'" name="'+field.name+suffix+'" inputmode="'+(['months','distance'].includes(field.name)?'numeric':'decimal')+'"></label>';
@@ -35,12 +37,18 @@ for(const i of [0,1]){
     const formFields=t.two?[1,2].map(n=>'<fieldset><legend>'+(i?'Offer ':'Offre ')+n+'</legend>'+t.fields.map(field=>input(field,i,n)).join('')+'</fieldset>').join(''):t.fields.map(field=>input(field,i)).join('');
     const title=t.title[i], description=t.intro[i];
     pages.push({lang,path:path(t,i),alternate:path(t,other),title,description,html:header(i,title,description)+
-      '<div class="ed-main wrap"><p class="ed-tool-note">'+t.note[i]+'</p><form class="ed-tool-form" data-tool="'+t.kind+'" hidden>'+shared+'<div class="ed-tool-fields">'+formFields+'</div><button class="button primary" type="submit">'+(i?'Calculate':'Calculer')+'</button><output aria-live="polite"></output></form><noscript><p>'+(i?'Enable JavaScript to run this calculator in your browser.':'Activez JavaScript pour effectuer le calcul dans votre navigateur.')+'</p></noscript><p class="ed-back"><a class="ed-link" href="'+(i?'/en/project/':'/projet/')+'?intent=search">'+(i?'Discuss this budget with Matthieu':'Échanger avec Matthieu sur ce budget')+'</a></p></div><script src="/assets/tool-calculations.js" defer></script>'});
+      `<div class="ed-main wrap ed-workbench"><div class="ed-tool-entry"><form class="ed-tool-form" data-tool="${t.kind}" hidden>${shared}<div class="ed-tool-fields">${formFields}</div><button class="button primary" type="submit">${i?'Calculate':'Calculer'}</button><output aria-live="polite"></output></form><noscript><p>${i?'Enable JavaScript to run this calculator in your browser.':'Activez JavaScript pour effectuer le calcul dans votre navigateur.'}</p></noscript></div>
+      <aside class="ed-tool-help"><h2>${i?'Choosing your figures':'Bien choisir ses chiffres'}</h2><p>${t.note[i]}</p><a class="ed-link" href="${i?'/en/project/':'/projet/'}?intent=search">${i?'Discuss this budget with Matthieu':'Échanger avec Matthieu sur ce budget'}</a></aside></div><script src="/assets/tool-calculations.js" defer></script>`});
   }
   const title=registration.title[i],description=registration.intro[i];
   pages.push({lang,path:path(registration,i),alternate:path(registration,other),title,description,html:header(i,title,description)+'<div class="ed-main wrap"><p class="ed-tool-note">'+(i?'Include the resulting total once in your delivered-cost comparison. If a case is outside the simulator’s scope, keep the amount pending until it is confirmed.':'Reportez le total une seule fois dans votre comparatif de coût livré. Si votre situation dépasse le périmètre du simulateur, laissez le montant à confirmer.')+'</p><div class="ed-actions"><a class="button primary" href="https://www.service-public.gouv.fr/simulateur/calcul/cout-certificat-immatriculation">'+(i?'Open the official simulator (French)':'Accéder au simulateur officiel')+'</a><a class="ed-link" href="'+path(delivered,i)+'">'+(i?'Compare delivered prices':'Comparer les coûts livrés')+'</a></div></div>'});
-  const hubTitle=i?'Car buying calculators':'Les outils du budget automobile';
-  const hubDescription=i?'Estimate the costs of buying, owning and financing a vehicle using your own figures.':'Estimez le coût d’achat, de détention et de financement d’un véhicule avec vos propres chiffres.';
-  pages.push({lang,path:indexPath(i),alternate:indexPath(other),title:hubTitle,description:hubDescription,html:header(i,hubTitle,hubDescription)+'<div class="ed-main wrap"><ul class="ed-guide-list">'+[delivered,registration,...tools].map(t=>'<li><a href="'+path(t,i)+'"><h3>'+t.title[i]+'</h3><p>'+t.intro[i]+'</p></a></li>').join('')+'</ul></div>'});
+  const hubTitle=i?'Your car budget, in numbers':'Votre budget auto en chiffres';
+  const hubDescription=i?'Start with what it costs to bring the car home. Then use your own mileage, financing and resale figures to estimate the cost of keeping it.':'Commencez par le prix de la voiture livrée chez vous. Calculez ensuite ce qu’elle vous coûtera au quotidien avec votre kilométrage, votre financement et votre hypothèse de revente.';
+  const groups = [
+    {title:i?'Before you buy':'Avant d’acheter', entries:[delivered,registration,tools.find(t=>t.kind==='finance')]},
+    {title:i?'While you own the car':'Pendant la détention', entries:tools.filter(t=>t.kind!=='finance')}
+  ];
+  const sections=groups.map(group=>`<section class="ed-shelf"><h2>${group.title}</h2><ul class="ed-guide-list">${group.entries.map(t=>`<li><a href="${path(t,i)}"><h3>${t.title[i]}</h3><p>${t.intro[i]}</p></a></li>`).join('')}</ul></section>`).join('');
+  pages.push({lang,path:indexPath(i),alternate:indexPath(other),title:hubTitle,description:hubDescription,html:header(i,hubTitle,hubDescription,true)+'<div class="ed-main wrap">'+sections+'</div>'});
 }
 export function toolsPages(){return pages;}

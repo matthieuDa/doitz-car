@@ -73,8 +73,10 @@
     const next = form.querySelector('[data-next]');
     const back = form.querySelector('[data-back]');
     const submit = form.querySelector('[type=submit]');
+    const whatsapp = form.querySelector('[data-whatsapp]');
     const feedback = document.querySelector('#project-feedback');
     const progress = document.querySelector('#project-progress');
+    const review = form.querySelector('[data-project-review]');
     const success = document.querySelector('#project-success');
     const draftLabel = label('Préparer mon e-mail à Matthieu','Prepare an email to Matthieu');
     let waiting = false;
@@ -83,6 +85,8 @@
     const market = (params.get('market') || '').toUpperCase();
     if (['LU','FR'].includes(market)) get('market').value = market;
     if (!native) submit.textContent = draftLabel;
+    form.querySelector('[data-draft-hint]').hidden = native;
+    whatsapp.hidden = native;
     const previous = document.referrer ? new URL(document.referrer) : null;
     get('entry-page').value = previous ? previous.origin === location.origin ? previous.pathname.slice(0,200) : previous.hostname : '';
     const entryParams = previous?.origin === location.origin ? previous.searchParams : null;
@@ -119,6 +123,13 @@
       first.hidden = number !== 1;
       last.hidden = number !== 2;
       progress.textContent = number === 1 ? progress.dataset.first : progress.dataset.last;
+      progress.dataset.stage = String(number);
+      if (number === 2) {
+        const criteria = get('intent').value === 'listing' ? get('listing').value : get('criteria').value;
+        const summary = ['budget', 'market', 'timing', 'use'].map(name => get(name).selectedOptions[0].textContent);
+        review.querySelector('p').textContent = [criteria.trim(), summary.join(' · ')].join('\n');
+        review.hidden = false;
+      }
       feedback.hidden = true;
       if (focus) (number === 1 ? first : last).querySelector('h2').focus();
     }
@@ -148,7 +159,7 @@
       feedback.hidden = false;
       feedback.focus();
     }
-    function draft() {
+    function draft(channel = 'email') {
       const s = name => get(name).value.trim();
       const selected = name => get(name).selectedOptions[0]?.textContent || '';
       const intent = s('intent') === 'listing' ? label('Annonce repérée','Found a listing') : label('Recherche sur mesure','Car search');
@@ -164,14 +175,19 @@
       ].filter((line,index) => line || index === 1);
       const body = lines.join('\n');
       const subject = label('Projet automobile Doitz','Doitz car enquiry') + ' – ' + intent;
-      const link = document.createElement('a');
-      link.href = 'mailto:matthieu+doitz-auto@zennest.io?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-      link.click();
-      notify(label('Votre récapitulatif est prêt. Finalisez l’envoi dans votre messagerie, ou ouvrez le même message sur WhatsApp.', 'Your summary is ready. Send it from your email app, or open the same message in WhatsApp.'));
-      const wa = document.createElement('a');
-      wa.href = 'https://wa.me/33781727689?text=' + encodeURIComponent(body);
-      wa.textContent = label('Ouvrir mon projet dans WhatsApp', 'Open my enquiry in WhatsApp');
-      feedback.append(document.createElement('br'), wa);
+      const email = document.createElement('a');
+      email.href = 'mailto:matthieu+doitz-auto@zennest.io?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      email.textContent = label('Ouvrir mon e-mail', 'Open my email');
+      const chat = document.createElement('a');
+      chat.href = 'https://wa.me/33781727689?text=' + encodeURIComponent(body);
+      chat.target = '_blank';
+      chat.rel = 'noopener noreferrer';
+      chat.textContent = label('Ouvrir mon projet dans WhatsApp', 'Open my enquiry in WhatsApp');
+      const chosen = channel === 'whatsapp' ? chat : email;
+      chosen.click();
+      notify(label('Votre récapitulatif est prêt. Relisez-le et envoyez-le dans votre messagerie.', 'Your summary is ready. Review and send it in your messaging app.'));
+      feedback.append(document.createElement('br'), chosen);
+      if (native) feedback.append(' · ', chat);
     }
     form.querySelector('[data-reply-options]').hidden = false;
     form.noValidate = true;
@@ -179,6 +195,10 @@
     form.addEventListener('change', sync);
     next.addEventListener('click', advance);
     back.addEventListener('click', () => step(1));
+    whatsapp.addEventListener('click', () => {
+      validateFields();
+      if (check(last)) draft('whatsapp');
+    });
     form.addEventListener('submit', async event => {
       event.preventDefault();
       if (waiting) return;
@@ -209,7 +229,7 @@
         alternative.type = 'button';
         alternative.className = 'q-back';
         alternative.textContent = draftLabel;
-        alternative.addEventListener('click', draft);
+        alternative.addEventListener('click', () => draft());
         feedback.append(document.createElement('br'), alternative);
       } finally {
         waiting = false;
