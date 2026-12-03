@@ -7,7 +7,7 @@
   const percent = new Intl.NumberFormat(en ? 'en-IE' : 'fr-FR', {style:'percent', maximumFractionDigits:1});
   const fields = ['local', 'abroad', 'fee', 'tax', 'other'];
   const amountNames = [
-    label('Offre locale', 'Local offer'), label('Véhicule européen', 'European car'),
+    label('Offre locale', 'Local offer'), label('Prix vendeur', 'Seller’s price'),
     label('Forfait transport inclus', 'Fee including transport'), label('Taxes et immatriculation', 'Tax and registration'), label('Autres frais','Other costs')
   ];
 
@@ -82,8 +82,6 @@
     let waiting = false;
     const choice = params.get('intent');
     if (['listing','search'].includes(choice)) get('intent').value = choice;
-    const market = (params.get('market') || '').toUpperCase();
-    if (['LU','FR'].includes(market)) get('market').value = market;
     if (!native) submit.textContent = draftLabel;
     form.querySelector('[data-draft-hint]').hidden = native;
     whatsapp.hidden = native;
@@ -126,7 +124,7 @@
       progress.dataset.stage = String(number);
       if (number === 2) {
         const criteria = get('intent').value === 'listing' ? get('listing').value : get('criteria').value;
-        const summary = ['budget', 'market', 'timing', 'use'].map(name => get(name).selectedOptions[0].textContent);
+        const summary = ['budget', 'timing', 'use'].map(name => get(name).selectedOptions[0].textContent);
         review.querySelector('p').textContent = [criteria.trim(), summary.join(' · ')].join('\n');
         review.hidden = false;
       }
@@ -166,7 +164,6 @@
       const lines = [
         label('Bonjour Matthieu,','Hello Matthieu,'), '', intent,
         s('intent') === 'listing' ? s('listing') : s('criteria'),
-        label('Immatriculation','Registration') + ' : ' + selected('market'),
         label('Budget total','Total budget') + ' : ' + selected('budget'),
         label('Échéance','Timing') + ' : ' + selected('timing'),
         label('Usage','Use') + ' : ' + selected('use'),

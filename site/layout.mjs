@@ -24,7 +24,7 @@ export function renderPage(page) {
   const enPath = en ? path : alternate || '/en/';
   const altLinks = alternate && !noindex ? `<link rel="alternate" hreflang="fr" href="${host}${frPath}"><link rel="alternate" hreflang="en" href="${host}${enPath}"><link rel="alternate" hreflang="x-default" href="${host}${frPath}">` : '';
   const share = esc(`${title} | Doitz`);
-  const schema = {'@context':'https://schema.org','@type':'ProfessionalService',name:'Doitz',url:host,description,areaServed:['France','Luxembourg'],telephone:'+33781727689',email:'matthieu+doitz-auto@zennest.io',founder:{'@type':'Person',name:'Matthieu Dalle-Berardinelli',url:host+person}};
+  const schema = {'@context':'https://schema.org','@type':'ProfessionalService',name:'Doitz',url:host,description,telephone:'+33781727689',email:'matthieu+doitz-auto@zennest.io',founder:{'@type':'Person',name:'Matthieu Dalle-Berardinelli',url:host+person}};
   const interactive = [project,t('/comparateur/','/en/calculator/')].includes(path);
   return `<!doctype html><html lang="${lang}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f7f5ef">
@@ -39,7 +39,7 @@ export function renderPage(page) {
 <div class="mast-tools"><div class="locale" aria-label="${t('Langue','Language')}"><a hreflang="fr" lang="fr" href="${frPath}"${en?'':' aria-current="true"'} aria-label="Français">FR</a><span aria-hidden="true">/</span><a hreflang="en" lang="en" href="${enPath}"${en?' aria-current="true"':''} aria-label="English">EN</a></div>
 <a class="mast-cta" href="${project}">${t('Parler à Matthieu','Talk to Matthieu')}</a><button type="button" class="menu-toggle" aria-expanded="false" aria-controls="mast-nav" aria-label="Menu"><i></i><i></i></button></div></div></header>
 <main id="content" tabindex="-1">${html}</main>
-<footer class="footer"><div class="wrap footer-inner"><div class="footer-brand">${wordmark(home)}<p>${t('Courtage automobile européen','European car brokerage')}<br>France &amp; Luxembourg</p></div>
+<footer class="footer"><div class="wrap footer-inner"><div class="footer-brand">${wordmark(home)}<p>${t('Recherche et accompagnement à l’achat automobile','Car sourcing and buying advice')}</p></div>
 <nav class="footlinks" aria-label="${t('Explorer Doitz','Explore Doitz')}">${links([...nav,[t('Comparer deux offres','Compare two offers'),t('/comparateur/','/en/calculator/')],[t('Outils d’achat','Buying tools'),t('/outils/','/en/tools/')]])}</nav>
 <div class="footlinks">${links([[t('Parler de mon projet','Discuss my project'),project],['WhatsApp','https://wa.me/33781727689'],['+33 7 81 72 76 89','tel:+33781727689'],[t('Écrire à Matthieu','Email Matthieu'),'mailto:matthieu+doitz-auto@zennest.io']])}</div></div>
 <div class="wrap foot-bottom"><span>© Doitz · Matthieu Dalle-Berardinelli</span><a href="${privacy}">${t('Contact et confidentialité','Contact and privacy')}</a></div></footer></body></html>`;

@@ -112,10 +112,7 @@ img { display: block; max-width: 100%; }
 .price-input input { min-width: 0; width: 100%; min-height: 47px; font-size: 1rem; border: 0; background: transparent; appearance: textfield; }
 .price-input input::-webkit-inner-spin-button { appearance: none; }
 .quick-form button { width: fit-content; }
-.country-links { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; color: var(--forest); }
-.country-links a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 630; }
-.country-links span { color: #718071; }
-.destination h2 { color: var(--forest); max-width: 13ch; margin: clamp(22px,3vw,48px) 0 14px; }
+.destination h2 { color: var(--forest); max-width: 13ch; margin: 0 0 14px; }
 .destination .bodycopy { max-width: 40ch; }
 .destination img { width: 100%; height: clamp(290px,29vw,485px); object-fit: cover; border-radius: 3px 28px 3px 3px; }
 .footer { background: #132d25; color: var(--paper); padding: 46px 0 24px; }
@@ -188,7 +185,6 @@ img { display: block; max-width: 100%; }
   .briefs h2 { margin-bottom: 1px; }
   .compare-inner { padding-block: 30px; }
   .destination img { height: auto; aspect-ratio: 2; }
-  .destination h2 { margin-top: 20px; }
   .footer { padding: 32px 0 20px; }
   .footer-inner { grid-template-columns: 1fr 1fr; gap: 20px; }
   .footer-brand { grid-column: 1/-1; }
