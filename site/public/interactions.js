@@ -82,6 +82,7 @@
     let waiting = false;
     const choice = params.get('intent');
     if (['listing','search'].includes(choice)) get('intent').value = choice;
+    if (params.get('use') === 'business') get('use').value = 'business';
     if (!native) submit.textContent = draftLabel;
     form.querySelector('[data-draft-hint]').hidden = native;
     whatsapp.hidden = native;
@@ -167,6 +168,7 @@
         label('Budget total','Total budget') + ' : ' + selected('budget'),
         label('Échéance','Timing') + ' : ' + selected('timing'),
         label('Usage','Use') + ' : ' + selected('use'),
+        /^\/(?:en\/)?guides\/[a-z0-9-]+\/$/.test(s('entry-page')) ? label('Guide consulté','Guide read') + ' · ' + s('entry-page') : '',
         s('comparison'), s('note'), '', s('firstName'),
         s('reply-method') === 'phone' ? s('phone') : s('email'),
       ].filter((line,index) => line || index === 1);

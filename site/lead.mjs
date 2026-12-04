@@ -12,7 +12,7 @@ const text = {
     intent: 'Où en êtes-vous ?', listing: 'Faire vérifier une annonce', search: 'Confier ma recherche',
     listingUrl: 'Lien de l’annonce', criteria: 'À quoi vous servira la voiture ?', criteriaHint: 'Par exemple, combien de kilomètres parcourez-vous par an ? Avez-vous besoin de trois vraies places à l’arrière, d’un grand coffre ou d’un équipement précis ?',
     choose: 'Choisir',
-    budget: 'Budget d’achat, frais compris', low: '15 000 € ou moins', ranges: ['Plus de 15 000 à moins de 20 000 €','20 000 à 35 000 €','35 000 à 50 000 €','50 000 à 75 000 €','75 000 à moins de 100 000 €','100 000 à moins de 150 000 €','150 000 € et plus'], unsure: 'Encore à définir',
+    budget: 'Budget d’achat, frais compris', low: '15 000 € ou moins', ranges: ['Plus de 15 000 à moins de 20 000 €','20 000 à moins de 25 000 €','25 000 à moins de 35 000 €','35 000 à moins de 50 000 €','50 000 à moins de 75 000 €','75 000 à moins de 100 000 €','100 000 à moins de 150 000 €','150 000 € et plus'], unsure: 'Encore à définir',
     when: 'Quand souhaitez-vous acheter ?', timings: ['Dès que je trouve le bon véhicule','Sous 3 mois','Dans 3 à 6 mois','Plus tard, je me renseigne'],
     about: 'Dans quel cadre achetez-vous ?', uses: ['Personnel','Professionnel'],
     name: 'Votre prénom', reply: 'Comment vous joindre ?', email: 'E-mail', phone: 'Téléphone', phoneNumber: 'Numéro de téléphone',
@@ -40,7 +40,7 @@ const text = {
     intent: 'Where are you in your search?', listing: 'Check a listing for me', search: 'Find a car for me',
     listingUrl: 'Listing URL', criteria: 'How will you use the car?', criteriaHint: 'For example, how far do you drive each year? Do you need three full seats in the back, space for equipment or a particular feature?',
     choose: 'Select',
-    budget: 'Purchase budget, including fees', low: '€15,000 or less', ranges: ['Above €15,000 and below €20,000','€20,000–€35,000','€35,000–€50,000','€50,000–€75,000','€75,000 to under €100,000','€100,000 to under €150,000','€150,000 or more'], unsure: 'Still deciding',
+    budget: 'Purchase budget, including fees', low: '€15,000 or less', ranges: ['Above €15,000 and below €20,000','€20,000 to under €25,000','€25,000 to under €35,000','€35,000 to under €50,000','€50,000 to under €75,000','€75,000 to under €100,000','€100,000 to under €150,000','€150,000 or more'], unsure: 'Still deciding',
     when: 'When would you like to buy?', timings: ['As soon as I find the right car','Within 3 months','In 3 to 6 months','Later, I’m exploring'],
     about: 'Is this a personal or business purchase?', uses: ['Personal','Business'],
     name: 'Your first name', reply: 'How can I reach you?', email: 'Email', phone: 'Phone', phoneNumber: 'Phone number',
@@ -73,7 +73,7 @@ export function leadPage(lang = 'fr') {
   const language = lang === 'en' ? 'en' : 'fr';
   const t = text[language];
   const native = process.env.NETLIFY === 'true';
-  const budgets = ['up-to-15k','over-15k-under-20k','20-35k','35-50k','50-75k','75-100k','100-150k','150k-plus','undecided'].map((value, i) => [value, [t.low, ...t.ranges, t.unsure][i]]);
+  const budgets = ['up-to-15k','over-15k-under-20k','20-25k','25-35k','35-50k','50-75k','75-100k','100-150k','150k-plus','undecided'].map((value, i) => [value, [t.low, ...t.ranges, t.unsure][i]]);
   const times = ['ready','3-months','6-months','exploring'].map((value,i) => [value, t.timings[i]]);
   return `<div class="q-section wrap"><header class="q-header"><div><p class="q-eyebrow">${t.contact}</p><h1>${t.lead}</h1></div><div><p class="q-intro">${t.intro}</p><a class="text-link" href="tel:+33781727689">${language==='fr'?'Appeler Matthieu':'Call Matthieu'} · +33 7 81 72 76 89</a></div></header>
   <div class="q-layout"><div class="q-panel" id="project-panel">

@@ -1,3 +1,7 @@
+import { electricModelBuyingGuides } from './electric-model-buying.mjs';
+import { prestigeBuyingGuides } from './prestige-buying.mjs';
+import { professionalPurchaseGuides } from './professional-purchase-guides.mjs';
+import { localMarketGuides } from './local-market-guides.mjs';
 import { electricGuides } from './electric-guides.mjs';
 import { buyerQuestions } from './buyer-questions.mjs';
 import { decisions } from './decision-guides.mjs';
@@ -13,6 +17,10 @@ function guide(slug, englishSlug, intent, sources, fr, en) {
 }
 
 export const guides = [
+  ...electricModelBuyingGuides,
+  ...prestigeBuyingGuides,
+  ...professionalPurchaseGuides,
+  ...localMarketGuides,
   ...decisions,
   ...buyerQuestions,
   ...electricGuides,

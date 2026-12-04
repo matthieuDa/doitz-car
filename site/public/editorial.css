@@ -178,3 +178,10 @@
 .guide-table :is(th,td):first-child { min-width:8rem; }
 
 .ed-savings .ed-link { display:inline-flex; align-items:center; min-height:44px; margin-top:.4rem; color:var(--ed-lime); }
+
+.guide-search { margin-top:1.5rem; max-width:32rem; }
+.guide-search label { display:block; font-size:.94rem; font-weight:650; margin-bottom:.45rem; }
+.guide-search input { font:inherit; min-height:46px; width:100%; padding:.65rem .85rem; background:#fff; color:var(--ed-ink); border:1px solid var(--ed-muted); border-radius:3px; }
+.guide-search [role=status] { margin-top:.4rem; font-size:.92rem; color:var(--ed-muted); }
+.ed-main > .ed-topic-nav { display:flex; flex-wrap:wrap; width:100%; gap:0 1.25rem; padding-bottom:1.25rem; margin-top:0; }
+.ed-main .ed-topic-nav[hidden], .ed-topic-nav a[hidden], .ed-guide-list li[hidden] { display:none; }

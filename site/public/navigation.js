@@ -17,7 +17,7 @@ const fields = ['utm_source', 'utm_medium', 'utm_campaign'];
 for (const link of document.querySelectorAll('a[href^="/"]')) {
   const url = new URL(link.href);
   if (url.origin !== location.origin) continue;
-  const keys = link.closest('.locale') ? [...fields,'intent'] : fields;
+  const keys = link.closest('.locale') ? [...fields,'intent','use'] : fields;
   for (const key of keys) {
     const value = source.get(key);
     if (value && !url.searchParams.has(key)) url.searchParams.set(key, value.slice(0,100));

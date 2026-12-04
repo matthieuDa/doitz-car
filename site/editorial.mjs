@@ -127,6 +127,9 @@ for(const market of ['france','lux']) {
   });
 }
 const topics = [
+  {id:'occasion', title:['Les modèles d’occasion à comparer','Used models compared'], slugs:[]},
+  {id:'pros', title:['Voitures de société, taxis et TVA','Company cars, taxis and VAT'], slugs:[]},
+  {id:'pays', title:['Acheter en France, à Monaco, en Belgique ou au Luxembourg','Buying in France, Monaco, Belgium or Luxembourg'], slugs:[]},
   {id:'electrique', title:['Électriques et aides à la conduite','EVs and driver assistance'], slugs:[]},
   {id:'budget', title:['Faire des économies','Save on a purchase'], slugs:['cout-livre','financement-achat-location','negocier-une-voiture']},
   {id:'modeles', title:['Choisir le bon modèle','Choose the right car'], slugs:['cahier-des-charges','choisir-une-motorisation','voiture-de-societe']},
@@ -154,6 +157,8 @@ const sources = {
   'neuf-demonstration-occasion': [['Service Public · Achat neuf ou d’occasion',official+'F24254']]
 };
 const toolFor = {
+  occasion:['/outils/simulateur-cout-utilisation/','/en/tools/running-cost/'],
+  pros:routes.calculator, pays:routes.calculator,
   electrique:['/outils/simulateur-cout-utilisation/','/en/tools/running-cost/'],
   budget:['/comparateur/','/en/calculator/'],
   modeles:['/outils/simulateur-cout-utilisation/','/en/tools/running-cost/'],
@@ -164,7 +169,7 @@ for(const guide of guides) {
     const a=guide[l], index=local(l,routes.guides), t=(fr,en)=>pathFor(l,fr,en);
     const slug=slugOf(guide), topic=topics.find(group=>group.slugs.includes(slug));
     const isSavings=slug==='economiser-prochaine-voiture';
-    const projectUrl=local(l,routes.lead)+'?intent='+guide.intent;
+    const projectUrl=local(l,routes.lead)+'?intent='+guide.intent+(topic.id==='pros'?'&amp;use=business':'');
     const call='tel:+33781727689';
     const compareAnchor=slug==='comparateur-aides-conduite'?'<li><a href="#comparaison">'+t('Comparer deux voitures','Compare two cars')+'</a></li>':'';
     const isCityDuel=slug==='voiture-la-plus-economique';
@@ -173,6 +178,9 @@ for(const guide of guides) {
       return `<li><a href="#section-${i+1}">${heading}</a></li>`+calculatorLink;
     }).join('');
     const callContext = {
+      occasion:t('Envoyez l’annonce du modèle que vous visez. Matthieu vous aidera à vérifier la version et à fixer le prix à battre pour cette configuration.','Send the listing you are considering. Matthieu can help verify the version and set a price to beat for that specification.'),
+      pros:t('Transmettez l’annonce, le type d’activité et le régime de TVA indiqué par le vendeur. Matthieu peut préparer les offres à comparer et les éléments à transmettre à votre comptable.','Send the listing, your business activity and the seller’s VAT terms. Matthieu can prepare comparable offers and the figures your accountant needs.'),
+      pays:t('Vous avez deux offres pour la même voiture ? Indiquez où vous l’immatriculerez. Matthieu vous aidera à comparer ce que vous devrez réellement payer.','Two offers for the same car? Say where you will register it. Matthieu can help compare what each purchase would actually cost.'),
       electrique:t('Un modèle en vue ? Voyons quelle batterie, quelle recharge et quels équipements correspondent à vos trajets.', 'Have a car in mind? Let’s match its battery, charging and equipment to your journeys.'),
       budget:t('Vous avez un modèle en tête ou une annonce sous les yeux ? Matthieu vous aide à fixer le prix à battre pour la configuration que vous voulez.', 'Have a model in mind or a listing in front of you? Matthieu can help you set the price to beat for the specification you want.'),
       modeles:t('Parlons de vos trajets et des équipements qui justifient un supplément pour vous.', 'Let’s discuss your driving and which features are worth paying extra for.'),
@@ -190,13 +198,13 @@ for(const guide of guides) {
     const pos=topic.slugs.indexOf(slug);
     const relatedSlugs=guide.related || [1,2].map(offset=>topic.slugs[(pos+offset)%topic.slugs.length]);
     const related=relatedSlugs.map(key=>guideBySlug.get(key)).map(g=>link(local(l,g.paths),g[l].title));
-    const toolLabel={electrique:t('Chiffrer mon coût d’usage','Estimate my ownership costs'),budget:t('Comparer mes deux offres','Compare my two offers'), modeles:t('Calculer le coût mensuel','Calculate monthly costs'),rare:t('Voir les dossiers Doitz','Explore Doitz case files'),securite:t('Voir les vérifications Doitz','See the Doitz checks'),transition:t('Comparer deux offres','Compare two offers')};
+    const toolLabel={occasion:t('Calculer le coût d’usage de mon modèle','Calculate running costs for my model'),pros:t('Comparer deux offres pour mon activité','Compare two offers for my business'),pays:t('Comparer prix et frais d’achat','Compare prices and purchase fees'),electrique:t('Chiffrer mon coût d’usage','Estimate my ownership costs'),budget:t('Comparer mes deux offres','Compare my two offers'), modeles:t('Calculer le coût mensuel','Calculate monthly costs'),rare:t('Voir les dossiers Doitz','Explore Doitz case files'),securite:t('Voir les vérifications Doitz','See the Doitz checks'),transition:t('Comparer deux offres','Compare two offers')};
     related.push(link(local(l,toolFor[topic.id]),toolLabel[topic.id]));
     const proof=isSavings ? `<aside class="ed-savings"><strong>12 ${t('à','to')} 34<span> %</span></strong><p>${t('d’économie constatée par Matthieu sur les achats accompagnés, face à une offre locale comparable. Honoraires et transport déduits.','saved on purchases Matthieu handled against comparable local offers, after fees and transport.')}</p>${link('#section-4',t('Comment l’économie est mesurée','How savings are measured'))}</aside>` : '';
     return [a.title,a.description||a.lead,head(l,t('Guides d’achat','Buying guides'),a.title,a.lead,{parent:index,aside:proof})+`
       <div class="ed-main wrap ed-reading">
         <nav class="ed-toc" aria-labelledby="sommaire"><details open><summary id="sommaire">${t('Dans ce guide','In this guide')}</summary><ul>${toc}</ul><a class="ed-link" href="${index}">${t('Tous les guides','All buying guides')}</a></details></nav>
-        <article class="ed-article"><p class="guide-byline">${t('Les guides Doitz','Doitz buying guides')}${slug==='stationnement-gratuit-voiture-electrique-paris'?t(' · Règles vérifiées le 4 décembre 2026',' · Rules checked on 4 December 2026'):''}</p>${slug==='comparateur-aides-conduite'?compareAssistance(l):''}${content}
+        <article class="ed-article"><p class="guide-byline">${t('Les guides Doitz','Doitz buying guides')}${(['pros','pays'].includes(topic.id)||slug==='stationnement-gratuit-voiture-electrique-paris')?t(' · Sources vérifiées le 4 décembre 2026',' · Sources checked on 4 December 2026'):''}</p>${slug==='comparateur-aides-conduite'?compareAssistance(l):''}${content}
         ${references?section(t('Sources et documents','Sources and documents'),references):''}
         ${section(t('Pour aller plus loin','Explore further'),list(related))}
         <aside class="ed-next"><h2>${t('Qu’aimeriez-vous trouver ?','What are you looking for?')}</h2><p>${a.end||t('Une finition rare, un modèle absent des annonces locales ou une offre à vérifier ? Envoyez vos critères avant notre échange.','Looking for a rare trim, a car unavailable locally or a listing worth checking? Send your requirements before we talk.')}</p><p>${t('Sur les achats accompagnés, Matthieu a constaté 12 à 34 % d’économie face à une offre locale comparable, honoraires et transport déduits. Votre projet se chiffre sur ses propres offres.','On purchases he handled, Matthieu recorded savings of 12–34% against a comparable local offer after fees and transport. Your own comparison will depend on the offers available.')}</p><a class="button primary" href="${projectUrl}">${t('Préparer mon appel gratuit','Prepare my free call')}</a></aside></article>
@@ -206,22 +214,23 @@ for(const guide of guides) {
 pair(routes.guides,l=>{
   const t=(fr,en)=>pathFor(l,fr,en);
   const title=t('Les guides de l’acheteur automobile','The car buyer’s handbook');
-  const lead=t('À quel prix une 500e devient-elle plus intéressante qu’une Yaris hybride ? Comment retrouver la finition qui manque aux annonces ? Des essais chiffrés, des offres comparées et des calculs à refaire pour la voiture que vous avez en vue.','At what price does a 500e become a better buy than a Yaris Hybrid? Where can you find a trim missing from the listings? Compare test results and real offers, then run the numbers for the car you want.');
+  const lead=t('BMW i4 eDrive40 ou M50 ? Quel Macan acheter d’occasion ? Dans quel cas récupérer la TVA sur un Vito Mixto ? Retrouvez les versions à privilégier, les prix à comparer et les justificatifs à demander avant de réserver.', 'BMW i4 eDrive40 or M50? Which used Macan suits you? When is VAT recoverable on a Vito Mixto? Compare the versions, work out buying costs and find the paperwork to ask for before reserving.');
   const feature=guideBySlug.get('economiser-prochaine-voiture');
   const cover=`<a class="ed-feature" href="${local(l,feature.paths)}">
       <img src="/media/real-inspection.webp" alt="" width="1280" height="853">
       <span class="ed-feature-text"><span>${t('Acheter au meilleur prix','Buying at the right price')}</span><strong>${feature[l].title}</strong></span>
     </a>`;
+  const search=`<div class="guide-search" hidden><label for="guide-query">${t('Chercher un modèle, un pays ou une question','Find a model, country or buying question')}</label><input id="guide-query" type="search" autocomplete="off" placeholder="${t('Ex. BMW i4, Monaco, TVA','E.g. BMW i4, Monaco, VAT')}"><p role="status" data-guide-count data-one="${t('guide trouvé','guide found')}" data-many="${t('guides trouvés','guides found')}" data-none="${t('Aucun guide trouvé. Essayez le nom du modèle ou du pays.','No guides found. Try the model or country name.')}"></p></div>`;
   const menu=`<nav class="ed-topic-nav" aria-label="${t('Thèmes des guides','Guide topics')}">${topics.map(topic=>`<a href="#${topic.id}">${local(l,topic.title)}</a>`).join('')}</nav>`;
   const sections=topics.map(topic=>{
     const entries=topic.slugs.map(slug=>{
       const guide=guideBySlug.get(slug);
-      return `<li><a href="${local(l,guide.paths)}"><h3>${guide[l].title}</h3><p>${guide[l].lead}</p></a></li>`;
+      return `<li><a href="${local(l,guide.paths)}"><h3>${guide[l].title}</h3><p>${guide[l].description||guide[l].lead}</p></a></li>`;
     }).join('');
     return `<section class="ed-shelf" id="${topic.id}"><h2>${local(l,topic.title)}</h2><ul class="ed-guide-list">${entries}</ul></section>`;
   }).join('');
   const calculator=`<aside class="ed-next"><h2>${t('Deux offres sous les yeux ?','Have two offers in front of you?')}</h2><p>${t('Ajoutez au prix du vendeur les honoraires, le transport et les taxes. Vous verrez alors l’écart entre les deux offres.','Add brokerage, transport and taxes to the seller’s price to see how far apart the two offers really are.')}</p><div class="ed-actions"><a class="button primary" href="${local(l,routes.calculator)}">${t('Comparer mes deux offres','Compare my two offers')}</a>${link(t('/outils/','/en/tools/'),t('Tous les outils de calcul','All car buying calculators'))}</div></aside>`;
-  return [title,lead,head(l,t('Guides','Guides'),title,lead,{aside:cover,action:menu})+body(sections, calculator)];
+  return [title,lead,head(l,t('Guides','Guides'),title,lead,{aside:cover,action:search})+body(menu, sections, calculator)+'<script src="/assets/guide-search.js" defer></script>'];
 });
 export function editorialPages(){return [...pages, ...toolsPages()];}
 export function legacyRedirects(){return migration();}

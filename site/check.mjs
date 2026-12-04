@@ -2,6 +2,7 @@ import { strict as assert } from 'node:assert';
 import { readdir, readFile, access } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { guides } from './content/buying-guides.mjs';
 import { legacyRedirects } from './editorial.mjs';
 const root = fileURLToPath(new URL('../dist/',import.meta.url));
 const pages = [];
@@ -31,7 +32,14 @@ for (const prefix of ['', '/en']) {
   const hubPath = prefix+'/guides/';
   const hub = await readFile(path.join(root,hubPath,'index.html'),'utf8');
   const articles = pages.filter(file=>path.dirname(path.dirname(file))===path.join(root,hubPath).replace(/\/$/,''));
-  assert(articles.length>=30,hubPath+' article count');
+  assert.equal(articles.length, guides.length, hubPath+' catalogue size');
+  assert.equal((hub.match(/<h3>/g)||[]).length, guides.length, hubPath+' cards for search');
+  for (const guide of guides) {
+    const content = guide[prefix ? 'en' : 'fr'];
+    if (content.table) {
+      assert(content.table.rows.every(row => row.length === content.table.headers.length), guide.paths[0]+' table columns');
+    }
+  }
   for (const file of articles) {
     const html = await readFile(file,'utf8');
     const url = '/'+path.relative(root,path.dirname(file))+'/';
