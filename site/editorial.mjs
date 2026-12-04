@@ -1,3 +1,4 @@
+import { compareAssistance } from './content/driver-assistance.mjs';
 import { guides } from './content/buying-guides.mjs';
 import { toolsPages } from './content/tools.mjs';
 import { migration } from './content/migration.mjs';
@@ -120,6 +121,7 @@ for(const market of ['france','lux']) {
   });
 }
 const topics = [
+  {id:'electrique', title:['Électriques et aides à la conduite','EVs and driver assistance'], slugs:[]},
   {id:'budget', title:['Faire des économies','Save on a purchase'], slugs:['cout-livre','financement-achat-location','negocier-une-voiture']},
   {id:'modeles', title:['Choisir le bon modèle','Choose the right car'], slugs:['cahier-des-charges','choisir-une-motorisation','voiture-de-societe']},
   {id:'rare', title:['Trouver une configuration précise','Find a specific configuration'], slugs:['choisir-plateforme-annonces','acheter-chez-un-vendeur-europeen','courtier-mandataire-concessionnaire']},
@@ -146,6 +148,7 @@ const sources = {
   'neuf-demonstration-occasion': [['Service Public · Achat neuf ou d’occasion',official+'F24254']]
 };
 const toolFor = {
+  electrique:['/outils/simulateur-cout-utilisation/','/en/tools/running-cost/'],
   budget:['/comparateur/','/en/calculator/'],
   modeles:['/outils/simulateur-cout-utilisation/','/en/tools/running-cost/'],
   rare:routes.cases, securite:routes.method, transition:routes.calculator
@@ -156,25 +159,28 @@ for(const guide of guides) {
     const slug=slugOf(guide), topic=topics.find(group=>group.slugs.includes(slug));
     const projectUrl=local(l,routes.lead)+'?intent='+guide.intent;
     const call='tel:+33781727689';
-    const toc=a.blocks.map(([heading],i)=>`<li><a href="#section-${i+1}">${heading}</a></li>`).join('');
+    const compareAnchor=slug==='comparateur-aides-conduite'?'<li><a href="#comparaison">'+t('Comparer deux voitures','Compare two cars')+'</a></li>':'';
+    const toc=compareAnchor+a.blocks.map(([heading],i)=>`<li><a href="#section-${i+1}">${heading}</a></li>`).join('');
     const callContext = {
+      electrique:t('Un modèle en vue ? Voyons quelle batterie, quelle recharge et quels équipements correspondent à vos trajets.', 'Have a car in mind? Let’s match its battery, charging and equipment to your journeys.'),
       budget:t('Apportez vos deux offres. Nous regarderons quels frais changent vraiment le prix d’achat.', 'Bring your two offers. We’ll look at which costs actually change the purchase price.'),
       modeles:t('Parlons de vos trajets et des équipements qui justifient un supplément pour vous.', 'Let’s discuss your driving and which features are worth paying extra for.'),
       rare:t('Donnez-moi la configuration exacte. Nous verrons où la chercher et comment en vérifier les options.', 'Tell me the exact specification. We’ll discuss where to look and how to verify the equipment.'),
       securite:t('Vous avez repéré une annonce ? Nous ferons le point sur les justificatifs à obtenir avant de vous engager.', 'Already have a listing? We’ll identify the evidence you need before committing.'),
       transition:t('Pour votre prochain achat, nous pouvons partir du budget qui vous restera après la vente.', 'We can start with the buying budget you will have after selling your current car.')
     };
-    const banner=`<aside class="guide-call"><div><strong>${t('Une économie possible sur votre prochaine voiture ?','Could you save on your next car?')}</strong><p>${callContext[topic.id]}</p><p>${t('Projet de plus de 15 000 € · 15 minutes gratuites et sans engagement.','Budget above €15,000 · Free 15-minute call, no obligation.')}</p></div><a class="button primary" href="${call}">${t('Appeler Matthieu','Call Matthieu')}</a></aside>`;
+    const banner=`<aside class="guide-call"><div><strong>${t('Une économie possible sur votre prochaine voiture ?','Could you save on your next car?')}</strong><p>${callContext[topic.id]}</p><p>${t('15 minutes gratuites et sans engagement.','Free 15-minute call, no obligation.')}</p></div><a class="button primary" href="${call}">${t('Appeler Matthieu','Call Matthieu')}</a></aside>`;
     const content=a.blocks.map(([heading,p,...items],i)=>section(heading,para(p)+(items.length ? list(items) : ''),'section-'+(i+1))+(i===0?banner:'')).join('');
-    const references=(sources[slug]||[]).map(([label,url])=>link(url,label)).join(' · ');
+    const references=(guide.sources||sources[slug]||[]).map(([label,url])=>link(url,label)).join(' · ');
     const pos=topic.slugs.indexOf(slug);
-    const related=[1,2].map(offset=>guideBySlug.get(topic.slugs[(pos+offset)%topic.slugs.length])).map(g=>link(local(l,g.paths),g[l].title));
-    const toolLabel={budget:t('Comparer mes deux offres','Compare my two offers'), modeles:t('Calculer le coût mensuel','Calculate monthly costs'),rare:t('Voir les dossiers Doitz','Explore Doitz case files'),securite:t('Voir les vérifications Doitz','See the Doitz checks'),transition:t('Comparer deux offres','Compare two offers')};
+    const relatedSlugs=guide.related || [1,2].map(offset=>topic.slugs[(pos+offset)%topic.slugs.length]);
+    const related=relatedSlugs.map(key=>guideBySlug.get(key)).map(g=>link(local(l,g.paths),g[l].title));
+    const toolLabel={electrique:t('Chiffrer mon coût d’usage','Estimate my ownership costs'),budget:t('Comparer mes deux offres','Compare my two offers'), modeles:t('Calculer le coût mensuel','Calculate monthly costs'),rare:t('Voir les dossiers Doitz','Explore Doitz case files'),securite:t('Voir les vérifications Doitz','See the Doitz checks'),transition:t('Comparer deux offres','Compare two offers')};
     related.push(link(local(l,toolFor[topic.id]),toolLabel[topic.id]));
     return [a.title,a.lead,head(l,t('Guides d’achat','Buying guides'),a.title,a.lead,{parent:index})+`
       <div class="ed-main wrap ed-reading">
         <nav class="ed-toc" aria-labelledby="sommaire"><h2 id="sommaire">${t('Dans ce guide','In this guide')}</h2><ul>${toc}</ul><a class="ed-link" href="${index}">${t('Tous les guides','All buying guides')}</a></nav>
-        <article class="ed-article"><p class="guide-byline">${t('La rédaction Doitz','Doitz editorial team')}</p>${content}
+        <article class="ed-article"><p class="guide-byline">${t('La rédaction Doitz','Doitz editorial team')}${slug==='stationnement-gratuit-voiture-electrique-paris'?t(' · Règles vérifiées le 4 décembre 2026',' · Rules checked on 4 December 2026'):''}</p>${slug==='comparateur-aides-conduite'?compareAssistance(l):''}${content}
         ${references?section(t('Sources et documents','Sources and documents'),references):''}
         ${section(t('Pour aller plus loin','Explore further'),list(related))}
         <aside class="ed-next"><h2>${t('Qu’aimeriez-vous trouver ?','What are you looking for?')}</h2><p>${a.end||t('Une finition rare, un modèle absent des annonces locales ou une offre à vérifier ? Envoyez vos critères avant notre échange.','Looking for a rare trim, a car unavailable locally or a listing worth checking? Send your requirements before we talk.')}</p><p>${t('Sur les achats accompagnés, Matthieu a constaté 12 à 34 % d’économie face à une offre locale comparable, honoraires et transport déduits. Votre projet se chiffre sur ses propres offres.','On purchases he handled, Matthieu recorded savings of 12–34% against a comparable local offer after fees and transport. Your own comparison will depend on the offers available.')}</p><a class="button primary" href="${projectUrl}">${t('Préparer mon appel gratuit','Prepare my free call')}</a></aside></article>
@@ -184,11 +190,11 @@ for(const guide of guides) {
 pair(routes.guides,l=>{
   const t=(fr,en)=>pathFor(l,fr,en);
   const title=t('Les guides de l’acheteur automobile','The car buyer’s handbook');
-  const lead=t('Quel moteur convient à vos trajets ? Que vérifier sur une annonce ? Combien coûtera la voiture une fois les frais ajoutés ? Retrouvez les guides pour préparer ces décisions avant l’achat.','Which engine suits your driving? What should you check in a listing? How much will the car cost once fees are included? These guides help you work through the decisions before you buy.');
-  const feature=guideBySlug.get('economiser-prochaine-voiture');
+  const lead=t('Quel SUV électrique choisir ? Quelle borne utiliserez-vous réellement ? Comparez des versions précises et vérifiez les équipements qui comptent avant de réserver une voiture.','Which electric SUV fits your life? Where will you charge it? Compare specific versions and check the equipment that matters before you reserve a car.');
+  const feature=guideBySlug.get('meilleur-suv-electrique');
   const cover=`<a class="ed-feature" href="${local(l,feature.paths)}">
       <img src="/media/real-inspection.webp" alt="" width="1280" height="853">
-      <span class="ed-feature-text"><span>${t('Le budget d’achat','The buying budget')}</span><strong>${feature[l].title}</strong></span>
+      <span class="ed-feature-text"><span>${t('Le choix par usage','Choose by use')}</span><strong>${feature[l].title}</strong></span>
     </a>`;
   const menu=`<nav class="ed-topic-nav" aria-label="${t('Thèmes des guides','Guide topics')}">${topics.map(topic=>`<a href="#${topic.id}">${local(l,topic.title)}</a>`).join('')}</nav>`;
   const sections=topics.map(topic=>{

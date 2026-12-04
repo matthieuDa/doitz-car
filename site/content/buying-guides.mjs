@@ -1,3 +1,4 @@
+import { electricGuides } from './electric-guides.mjs';
 import { buyerQuestions } from './buyer-questions.mjs';
 import { decisions } from './decision-guides.mjs';
 
@@ -9,6 +10,7 @@ function guide(slug, englishSlug, intent, fr, en) {
 export const guides = [
   ...decisions,
   ...buyerQuestions,
+  ...electricGuides,
   guide('verifier-une-annonce','check-a-listing','listing',
     ['Une annonce mérite-t-elle une visite ?','Un prix intéressant justifie un appel. Les documents permettent ensuite de décider si le déplacement vaut la peine.',[
       ['Recouper l’identité du véhicule','Demandez le numéro de série, la première immatriculation, la finition exacte et les options indispensables. Vérifiez la cohérence entre l’annonce, les justificatifs et les photos du véhicule proposé.','Demandez des photos datées des zones d’usure et du tableau de bord.','Faites confirmer par écrit la présence des options importantes.'],

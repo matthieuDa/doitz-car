@@ -49,6 +49,6 @@ for(const i of [0,1]){
     {title:i?'While you own the car':'Pendant la détention', entries:tools.filter(t=>t.kind!=='finance')}
   ];
   const sections=groups.map(group=>`<section class="ed-shelf"><h2>${group.title}</h2><ul class="ed-guide-list">${group.entries.map(t=>`<li><a href="${path(t,i)}"><h3>${t.title[i]}</h3><p>${t.intro[i]}</p></a></li>`).join('')}</ul></section>`).join('');
-  pages.push({lang,path:indexPath(i),alternate:indexPath(other),title:hubTitle,description:hubDescription,html:header(i,hubTitle,hubDescription,true)+'<div class="ed-main wrap">'+sections+'</div>'});
+  pages.push({lang,path:indexPath(i),alternate:indexPath(other),title:hubTitle,description:hubDescription,html:header(i,hubTitle,hubDescription,true)+'<div class="ed-main wrap">'+sections+'<section class="ed-shelf"><h2>'+(i?'Driver assistance':'Aides à la conduite')+'</h2><a class="ed-link" href="'+(i?'/en/guides/compare-driving-assistance/':'/guides/comparateur-aides-conduite/')+'#comparaison">'+(i?'Compare motorway assistance packages':'Comparer les équipements d’assistance sur autoroute')+'</a></section></div>'});
 }
 export function toolsPages(){return pages;}

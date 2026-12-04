@@ -155,3 +155,17 @@
 .ed-article .ed-next p + p { margin-top:.8rem; }
 .ed-article .ed-next .button { margin-top:1rem; }
 @media(max-width:850px) { .guide-call { align-items:flex-start; flex-direction:column; } }
+
+.adas-compare { min-width:0; margin:1.75rem 0 2.5rem; }
+.adas-controls { display:flex; flex-wrap:wrap; align-items:end; gap:.8rem; margin-block:1rem; }
+.adas-controls[hidden], .adas-compare [data-car][hidden] { display:none; }
+.adas-controls label { display:grid; gap:.4rem; font-weight:600; }
+.adas-controls select { max-width:100%; min-height:44px; padding:.45rem 1.8rem .45rem .7rem; color:var(--ink); background:var(--paper); border:1px solid var(--line); }
+.adas-scroll { overflow-x:auto; }
+.adas-scroll table { width:100%; border-collapse:collapse; text-align:left; font-size:.94rem; }
+.adas-scroll caption { text-align:left; font-weight:600; margin-bottom:.75rem; }
+.adas-scroll th,.adas-scroll td { border-bottom:1px solid var(--line); padding:.75rem .55rem; vertical-align:top; }
+.adas-scroll thead { background:var(--forest); color:white; }
+.adas-scroll tbody th { background:#e5eadd; }
+.ed-article:has(.adas-compare) { min-width:0; }
+.adas-status { font-size:.85rem; margin:.5rem 0 0; }

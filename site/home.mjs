@@ -19,7 +19,7 @@ const content = {
     models: [['MINI Countryman ALL4', 'Trouver un exemplaire en finition Hot Chili sur le marché allemand.'], ['Volvo XC40 Recharge', 'Choisir une électrique pour un usage professionnel.'], ['Fiat 500e', 'Trouver une citadine électrique avec peu de kilomètres.']],
     fieldTitle: 'Laquelle de ces deux offres vaut le coup ?', fieldBody: 'Partez de deux véhicules comparables. Ajoutez au prix les frais de vente, le forfait Doitz et les frais d’immatriculation pour voir l’écart réel à l’achat.',
     local: 'Prix de l’offre locale', abroad: 'Prix de l’autre véhicule', compare: 'Comparer les coûts', running: 'Estimer aussi mon coût d’usage',
-    contactTitle: 'Parlons de votre prochaine voiture.', contactCopy: 'Votre budget dépasse 15 000 € ? En 15 minutes, on précise les options indispensables et on voit quelles offres comparer pour économiser. Ce premier appel est gratuit et sans engagement.',
+    contactTitle: 'Parlons de votre prochaine voiture.', contactCopy: 'En 15 minutes, on précise les options indispensables et on voit quelles offres comparer pour économiser. Ce premier appel est gratuit et sans engagement.',
     contact: 'Parler à Matthieu', tel: 'Appeler Matthieu', routeAlt: 'Les virages serrés de la route du col du Stelvio en Italie.'
   },
   en: {
@@ -42,7 +42,7 @@ const content = {
     models: [['MINI Countryman ALL4', 'Finding a car in Hot Chili specification on the German market.'], ['Volvo XC40 Recharge', 'Choosing an electric car for business use.'], ['Fiat 500e', 'Finding a low-mileage electric city car.']],
     fieldTitle: 'Which of these two offers is the better buy?', fieldBody: 'Start with two comparable cars. Add any auction fees, the Doitz package and registration costs to see the difference in what you would pay.',
     local: 'Local asking price', abroad: 'Price of the other car', compare: 'Compare costs', running: 'Estimate my running costs',
-    contactTitle: 'How do you use your car?', contactCopy: 'Buying above €15,000? In 15 minutes we can identify your essential options and which offers to compare for savings. The first call is free, with no obligation.',
+    contactTitle: 'How do you use your car?', contactCopy: 'In 15 minutes we can identify your essential options and which offers to compare for savings. The first call is free, with no obligation.',
     contact: 'Talk to Matthieu', tel: 'Call Matthieu', routeAlt: 'Hairpin bends on the road to the Stelvio Pass in Italy.'
   }
 };
@@ -63,7 +63,7 @@ export function home(lang) {
     <div class="road-lead">
       <p class="rubric"><span class="lane-mark" aria-hidden="true"></span>${t.broker}</p>
       <h1 id="cover-title"><span>${t.headline}</span> <em>${t.italic}</em></h1>
-      <p class="road-intro">${t.intro}</p><p class="road-offer">${fr?'Projet de plus de 15 000 € · Premier appel de 15 min sans engagement':'Budget above €15,000 · First 15-minute call with no obligation'}</p>
+      <p class="road-intro">${t.intro}</p><p class="road-offer">${fr?'Premier appel de 15 min sans engagement':'First 15-minute call with no obligation'}</p>
       <div class="road-actions"><a class="button primary" href="${project}?intent=search">${t.search}</a><a class="quiet-action" href="${project}?intent=listing">${t.listing}</a></div>
     </div>
     <div class="road-visual">
