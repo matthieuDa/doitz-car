@@ -30,6 +30,7 @@ export function renderPage(page) {
   const interactive = [project,t('/comparateur/','/en/calculator/')].includes(path);
   return `<!doctype html><html lang="${lang}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f7f5ef">
+${path==='/' ? '<meta name="google-site-verification" content="Yvf1lYd0MyGxG_AUppSeYJHHLCss7HKwJuUNRkHEYZU">' : ''}
 <title>${share}</title><meta name="description" content="${esc(description)}"><meta name="robots" content="${noindex || process.env.CONTEXT && process.env.CONTEXT!=='production'?'noindex,follow':'index,follow,max-image-preview:large'}"><link rel="canonical" href="${host}${path}">${altLinks}
 <meta property="og:type" content="${isArticle?'article':'website'}"><meta property="og:site_name" content="Doitz"><meta property="og:title" content="${share}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${host}${path}"><meta property="og:image" content="${host}/media/road-cover.webp"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/svg+xml" href="/icon.svg">
 <link rel="preload" as="font" href="/fonts/dm-sans-latin-wght-normal.woff2" type="font/woff2" crossorigin>
