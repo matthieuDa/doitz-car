@@ -1,3 +1,4 @@
+import { renderCityCosts } from './content/city-costs.mjs';
 import { compareAssistance } from './content/driver-assistance.mjs';
 import { guides } from './content/buying-guides.mjs';
 import { toolsPages } from './content/tools.mjs';
@@ -30,6 +31,11 @@ function head(lang, label, title, lead, {aside = '', action = '', parent} = {}) 
 const section = (title, body, id='') => '<section '+(id ? 'id="'+id+'"' : '')+' class="ed-section"><h2>'+title+'</h2><div class="ed-section-body">'+body+'</div></section>';
 const para = text => '<p>'+text+'</p>';
 const list = items => '<ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+function articleTable({caption, headers, rows}) {
+  const header = headers.map(label => '<th scope="col">'+escape(label)+'</th>').join('');
+  const body = rows.map(([label, ...cells]) => '<tr><th scope="row">'+escape(label)+'</th>'+cells.map(value => '<td>'+escape(value)+'</td>').join('')+'</tr>').join('');
+  return '<div class="guide-table adas-scroll" tabindex="0" role="region" aria-label="'+escape(caption)+'"><table><caption>'+escape(caption)+'</caption><thead><tr>'+header+'</tr></thead><tbody>'+body+'</tbody></table></div>';
+}
 function ledger(rows) {
   return '<dl class="ed-ledger">'+rows.map(([key,value])=>'<div><dt>'+key+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
 }
@@ -157,30 +163,40 @@ for(const guide of guides) {
   pair(guide.paths,l=>{
     const a=guide[l], index=local(l,routes.guides), t=(fr,en)=>pathFor(l,fr,en);
     const slug=slugOf(guide), topic=topics.find(group=>group.slugs.includes(slug));
+    const isSavings=slug==='economiser-prochaine-voiture';
     const projectUrl=local(l,routes.lead)+'?intent='+guide.intent;
     const call='tel:+33781727689';
     const compareAnchor=slug==='comparateur-aides-conduite'?'<li><a href="#comparaison">'+t('Comparer deux voitures','Compare two cars')+'</a></li>':'';
-    const toc=compareAnchor+a.blocks.map(([heading],i)=>`<li><a href="#section-${i+1}">${heading}</a></li>`).join('');
+    const isCityDuel=slug==='voiture-la-plus-economique';
+    const toc=compareAnchor+a.blocks.map(([heading],i)=>{
+      const calculatorLink=isCityDuel && i===0 ? '<li><a href="#budget-energie">'+t('Calculer avec mes tarifs','Calculate with my prices')+'</a></li>' : '';
+      return `<li><a href="#section-${i+1}">${heading}</a></li>`+calculatorLink;
+    }).join('');
     const callContext = {
       electrique:t('Un modèle en vue ? Voyons quelle batterie, quelle recharge et quels équipements correspondent à vos trajets.', 'Have a car in mind? Let’s match its battery, charging and equipment to your journeys.'),
-      budget:t('Apportez vos deux offres. Nous regarderons quels frais changent vraiment le prix d’achat.', 'Bring your two offers. We’ll look at which costs actually change the purchase price.'),
+      budget:t('Vous avez un modèle en tête ou une annonce sous les yeux ? Matthieu vous aide à fixer le prix à battre pour la configuration que vous voulez.', 'Have a model in mind or a listing in front of you? Matthieu can help you set the price to beat for the specification you want.'),
       modeles:t('Parlons de vos trajets et des équipements qui justifient un supplément pour vous.', 'Let’s discuss your driving and which features are worth paying extra for.'),
       rare:t('Donnez-moi la configuration exacte. Nous verrons où la chercher et comment en vérifier les options.', 'Tell me the exact specification. We’ll discuss where to look and how to verify the equipment.'),
       securite:t('Vous avez repéré une annonce ? Nous ferons le point sur les justificatifs à obtenir avant de vous engager.', 'Already have a listing? We’ll identify the evidence you need before committing.'),
       transition:t('Pour votre prochain achat, nous pouvons partir du budget qui vous restera après la vente.', 'We can start with the buying budget you will have after selling your current car.')
     };
-    const banner=`<aside class="guide-call"><div><strong>${t('Une économie possible sur votre prochaine voiture ?','Could you save on your next car?')}</strong><p>${callContext[topic.id]}</p><p>${t('15 minutes gratuites et sans engagement.','Free 15-minute call, no obligation.')}</p></div><a class="button primary" href="${call}">${t('Appeler Matthieu','Call Matthieu')}</a></aside>`;
-    const content=a.blocks.map(([heading,p,...items],i)=>section(heading,para(p)+(items.length ? list(items) : ''),'section-'+(i+1))+(i===0?banner:'')).join('');
+    const banner=`<aside class="guide-call"><div><strong>${t('Faites des économies sur votre prochaine voiture.','Save on your next car.')}</strong><p>${a.call||callContext[topic.id]}</p><p>${t('15 minutes gratuites et sans engagement.','Free 15-minute call, no obligation.')}</p></div><a class="button primary" href="${call}">${t('Appeler Matthieu','Call Matthieu')}</a></aside>`;
+    const content=a.blocks.map(([heading,p,...items],i)=>{
+      const table=a.table && i+1===(a.table.after||1) ? articleTable(a.table) : '';
+      const calculator=isCityDuel && i===0 ? renderCityCosts(l) : '';
+      return section(heading,para(p)+(items.length ? list(items) : '')+table,'section-'+(i+1))+calculator+(i===1?banner:'');
+    }).join('');
     const references=(guide.sources||sources[slug]||[]).map(([label,url])=>link(url,label)).join(' · ');
     const pos=topic.slugs.indexOf(slug);
     const relatedSlugs=guide.related || [1,2].map(offset=>topic.slugs[(pos+offset)%topic.slugs.length]);
     const related=relatedSlugs.map(key=>guideBySlug.get(key)).map(g=>link(local(l,g.paths),g[l].title));
     const toolLabel={electrique:t('Chiffrer mon coût d’usage','Estimate my ownership costs'),budget:t('Comparer mes deux offres','Compare my two offers'), modeles:t('Calculer le coût mensuel','Calculate monthly costs'),rare:t('Voir les dossiers Doitz','Explore Doitz case files'),securite:t('Voir les vérifications Doitz','See the Doitz checks'),transition:t('Comparer deux offres','Compare two offers')};
     related.push(link(local(l,toolFor[topic.id]),toolLabel[topic.id]));
-    return [a.title,a.lead,head(l,t('Guides d’achat','Buying guides'),a.title,a.lead,{parent:index})+`
+    const proof=isSavings ? `<aside class="ed-savings"><strong>12 ${t('à','to')} 34<span> %</span></strong><p>${t('d’économie constatée par Matthieu sur les achats accompagnés, face à une offre locale comparable. Honoraires et transport déduits.','saved on purchases Matthieu handled against comparable local offers, after fees and transport.')}</p>${link('#section-4',t('Comment l’économie est mesurée','How savings are measured'))}</aside>` : '';
+    return [a.title,a.description||a.lead,head(l,t('Guides d’achat','Buying guides'),a.title,a.lead,{parent:index,aside:proof})+`
       <div class="ed-main wrap ed-reading">
-        <nav class="ed-toc" aria-labelledby="sommaire"><h2 id="sommaire">${t('Dans ce guide','In this guide')}</h2><ul>${toc}</ul><a class="ed-link" href="${index}">${t('Tous les guides','All buying guides')}</a></nav>
-        <article class="ed-article"><p class="guide-byline">${t('La rédaction Doitz','Doitz editorial team')}${slug==='stationnement-gratuit-voiture-electrique-paris'?t(' · Règles vérifiées le 4 décembre 2026',' · Rules checked on 4 December 2026'):''}</p>${slug==='comparateur-aides-conduite'?compareAssistance(l):''}${content}
+        <nav class="ed-toc" aria-labelledby="sommaire"><details open><summary id="sommaire">${t('Dans ce guide','In this guide')}</summary><ul>${toc}</ul><a class="ed-link" href="${index}">${t('Tous les guides','All buying guides')}</a></details></nav>
+        <article class="ed-article"><p class="guide-byline">${t('Les guides Doitz','Doitz buying guides')}${slug==='stationnement-gratuit-voiture-electrique-paris'?t(' · Règles vérifiées le 4 décembre 2026',' · Rules checked on 4 December 2026'):''}</p>${slug==='comparateur-aides-conduite'?compareAssistance(l):''}${content}
         ${references?section(t('Sources et documents','Sources and documents'),references):''}
         ${section(t('Pour aller plus loin','Explore further'),list(related))}
         <aside class="ed-next"><h2>${t('Qu’aimeriez-vous trouver ?','What are you looking for?')}</h2><p>${a.end||t('Une finition rare, un modèle absent des annonces locales ou une offre à vérifier ? Envoyez vos critères avant notre échange.','Looking for a rare trim, a car unavailable locally or a listing worth checking? Send your requirements before we talk.')}</p><p>${t('Sur les achats accompagnés, Matthieu a constaté 12 à 34 % d’économie face à une offre locale comparable, honoraires et transport déduits. Votre projet se chiffre sur ses propres offres.','On purchases he handled, Matthieu recorded savings of 12–34% against a comparable local offer after fees and transport. Your own comparison will depend on the offers available.')}</p><a class="button primary" href="${projectUrl}">${t('Préparer mon appel gratuit','Prepare my free call')}</a></aside></article>
@@ -190,11 +206,11 @@ for(const guide of guides) {
 pair(routes.guides,l=>{
   const t=(fr,en)=>pathFor(l,fr,en);
   const title=t('Les guides de l’acheteur automobile','The car buyer’s handbook');
-  const lead=t('Quel SUV électrique choisir ? Quelle borne utiliserez-vous réellement ? Comparez des versions précises et vérifiez les équipements qui comptent avant de réserver une voiture.','Which electric SUV fits your life? Where will you charge it? Compare specific versions and check the equipment that matters before you reserve a car.');
-  const feature=guideBySlug.get('meilleur-suv-electrique');
+  const lead=t('À quel prix une 500e devient-elle plus intéressante qu’une Yaris hybride ? Comment retrouver la finition qui manque aux annonces ? Des essais chiffrés, des offres comparées et des calculs à refaire pour la voiture que vous avez en vue.','At what price does a 500e become a better buy than a Yaris Hybrid? Where can you find a trim missing from the listings? Compare test results and real offers, then run the numbers for the car you want.');
+  const feature=guideBySlug.get('economiser-prochaine-voiture');
   const cover=`<a class="ed-feature" href="${local(l,feature.paths)}">
       <img src="/media/real-inspection.webp" alt="" width="1280" height="853">
-      <span class="ed-feature-text"><span>${t('Le choix par usage','Choose by use')}</span><strong>${feature[l].title}</strong></span>
+      <span class="ed-feature-text"><span>${t('Acheter au meilleur prix','Buying at the right price')}</span><strong>${feature[l].title}</strong></span>
     </a>`;
   const menu=`<nav class="ed-topic-nav" aria-label="${t('Thèmes des guides','Guide topics')}">${topics.map(topic=>`<a href="#${topic.id}">${local(l,topic.title)}</a>`).join('')}</nav>`;
   const sections=topics.map(topic=>{

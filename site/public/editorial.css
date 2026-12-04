@@ -169,3 +169,12 @@
 .adas-scroll tbody th { background:#e5eadd; }
 .ed-article:has(.adas-compare) { min-width:0; }
 .adas-status { font-size:.85rem; margin:.5rem 0 0; }
+
+.ed-toc summary { cursor:pointer; padding-block:.45rem; font:600 1.65rem/1.1 var(--display); }
+.ed-toc details > .ed-link { display:inline-flex; align-items:center; min-height:44px; }
+.guide-table { margin-top:1.35rem; }
+.guide-table table { line-height:1.45; }
+.guide-table th, .guide-table td { min-width:7rem; }
+.guide-table :is(th,td):first-child { min-width:8rem; }
+
+.ed-savings .ed-link { display:inline-flex; align-items:center; min-height:44px; margin-top:.4rem; color:var(--ed-lime); }

@@ -24,3 +24,8 @@ for (const link of document.querySelectorAll('a[href^="/"]')) {
   }
   if (url.search) link.href = url.href;
 }
+
+const articleContents = document.querySelector('.ed-toc details');
+if (articleContents && window.matchMedia('(max-width: 700px)').matches) {
+  articleContents.open = false;
+}

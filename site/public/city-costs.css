@@ -1,0 +1,12 @@
+.city-costs { min-width: 0; }
+.city-costs details { margin: 1.25rem 0; border-block: 1px solid var(--ed-rule); }
+.city-costs summary { cursor: pointer; min-height: 44px; padding: .8rem 0; font-weight: 650; }
+.city-inputs, .city-figures { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap: 1rem; }
+.city-inputs { padding-block: .5rem 1rem; }
+.city-inputs label { display: flex; flex-direction: column; justify-content: space-between; gap: .35rem; font-size: .94rem; }
+.city-inputs input { box-sizing: border-box; width: 100%; min-height: 44px; padding: .6rem .75rem; border: 1px solid var(--ed-pine); border-radius: .2rem; background: var(--paper); color: var(--ink); font: inherit; }
+.city-costs :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.city-costs .city-figures { border-block: 1px solid var(--ed-rule); margin: 1.25rem 0; padding-block: .85rem; }
+.city-figures dt { font-weight: 650; }
+.city-figures dd { margin: .25rem 0 0; font: 600 clamp(1.7rem,4vw,2.7rem)/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.city-costs [hidden] { display: none; }
