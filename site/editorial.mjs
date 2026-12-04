@@ -120,23 +120,64 @@ for(const market of ['france','lux']) {
   });
 }
 const topics = [
-  {id:'recherche', title:['Choisir sa voiture','Choose a car'], slugs:['cahier-des-charges','choisir-une-motorisation','voiture-de-societe','courtier-mandataire-concessionnaire']},
-  {id:'annonce', title:['Examiner une annonce','Check a listing'], slugs:['verifier-une-annonce','kilometrage-occasion','choisir-plateforme-annonces','acheter-chez-un-vendeur-europeen']},
-  {id:'achat', title:['Préparer l’achat','Prepare the purchase'], slugs:['cout-livre','negocier-une-voiture','financement-achat-location','documents-import-ue']}
+  {id:'budget', title:['Faire des économies','Save on a purchase'], slugs:['cout-livre','financement-achat-location','negocier-une-voiture']},
+  {id:'modeles', title:['Choisir le bon modèle','Choose the right car'], slugs:['cahier-des-charges','choisir-une-motorisation','voiture-de-societe']},
+  {id:'rare', title:['Trouver une configuration précise','Find a specific configuration'], slugs:['choisir-plateforme-annonces','acheter-chez-un-vendeur-europeen','courtier-mandataire-concessionnaire']},
+  {id:'securite', title:['Vérifier avant de payer','Check before you pay'], slugs:['verifier-une-annonce','kilometrage-occasion','documents-import-ue']},
+  {id:'transition', title:['Vendre et préparer la suite','Sell and prepare for the next car'], slugs:[]}
 ];
-const guideBySlug = new Map(guides.map(guide=>[guide.paths[0].split('/')[2],guide]));
-
+const slugOf = guide => guide.paths[0].split('/')[2];
+const guideBySlug = new Map(guides.map(guide=>[slugOf(guide),guide]));
+for (const topic of topics) {
+  topic.slugs.unshift(...guides.filter(guide=>guide.group===topic.id).map(slugOf));
+}
+const official = 'https://www.service-public.gouv.fr/particuliers/vosdroits/';
+const usedCarSource = ['DGCCRF · Achat d’un véhicule d’occasion','https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/achat-dun-vehicule-doccasion-quelles-sont-les-obligations-du-vendeur'];
+const sources = {
+  'routieres-moins-de-15000-euros': [['La Centrale · Peugeot 508 Féline 2018','https://www.lacentrale.fr/auto-occasion-annonce-69119875900.html'],['La Centrale · Škoda Octavia Combi 2019','https://www.lacentrale.fr/auto-occasion-annonce-69119787224.html']],
+  'voiture-la-plus-economique': [['Toyota · Yaris hybride','https://www.toyota.fr/vehicules-neufs/yaris'],['ADEME · Car Labelling','https://carlabelling.ademe.fr/']],
+  'bien-vendre-sa-voiture': [['Service Public · Vendre son véhicule',official+'F1707'],['HistoVec','https://histovec.interieur.gouv.fr/histovec/accueil']],
+  'preparer-controle-technique': [['Service Public · Contrôle technique',official+'F2878']],
+  'financement-achat-location': [['Service Public · LOA et LLD',official+'F2437']],
+  'securiser-paiement-voiture': [usedCarSource,['Service Public · Arrhes et acompte',official+'F31187']],
+  'verifier-une-annonce': [usedCarSource],
+  'kilometrage-occasion': [['HistoVec','https://histovec.interieur.gouv.fr/histovec/accueil']],
+  'trois-sieges-enfants': [['Sécurité routière · Sièges enfants','https://modules.securite-routiere.gouv.fr/module_siege_auto.html']],
+  'neuf-demonstration-occasion': [['Service Public · Achat neuf ou d’occasion',official+'F24254']]
+};
+const toolFor = {
+  budget:['/comparateur/','/en/calculator/'],
+  modeles:['/outils/simulateur-cout-utilisation/','/en/tools/running-cost/'],
+  rare:routes.cases, securite:routes.method, transition:routes.calculator
+};
 for(const guide of guides) {
   pair(guide.paths,l=>{
     const a=guide[l], index=local(l,routes.guides), t=(fr,en)=>pathFor(l,fr,en);
-    const toc=a.blocks.map(([heading],i)=>`<li><a href="#section-${i+1}">${heading}</a></li>`).join('');
-    const content=a.blocks.map(([heading,p,...items],i)=>section(heading,para(p)+(items.length ? list(items) : ''),'section-'+(i+1))).join('');
+    const slug=slugOf(guide), topic=topics.find(group=>group.slugs.includes(slug));
     const projectUrl=local(l,routes.lead)+'?intent='+guide.intent;
-    const projectLabel=guide.intent==='search'?t('Décrire ma recherche','Describe my search'):t('Envoyer mon annonce à Matthieu','Send my listing to Matthieu');
+    const call='tel:+33781727689';
+    const toc=a.blocks.map(([heading],i)=>`<li><a href="#section-${i+1}">${heading}</a></li>`).join('');
+    const callContext = {
+      budget:t('Apportez vos deux offres. Nous regarderons quels frais changent vraiment le prix d’achat.', 'Bring your two offers. We’ll look at which costs actually change the purchase price.'),
+      modeles:t('Parlons de vos trajets et des équipements qui justifient un supplément pour vous.', 'Let’s discuss your driving and which features are worth paying extra for.'),
+      rare:t('Donnez-moi la configuration exacte. Nous verrons où la chercher et comment en vérifier les options.', 'Tell me the exact specification. We’ll discuss where to look and how to verify the equipment.'),
+      securite:t('Vous avez repéré une annonce ? Nous ferons le point sur les justificatifs à obtenir avant de vous engager.', 'Already have a listing? We’ll identify the evidence you need before committing.'),
+      transition:t('Pour votre prochain achat, nous pouvons partir du budget qui vous restera après la vente.', 'We can start with the buying budget you will have after selling your current car.')
+    };
+    const banner=`<aside class="guide-call"><div><strong>${t('Une économie possible sur votre prochaine voiture ?','Could you save on your next car?')}</strong><p>${callContext[topic.id]}</p><p>${t('Projet de plus de 15 000 € · 15 minutes gratuites et sans engagement.','Budget above €15,000 · Free 15-minute call, no obligation.')}</p></div><a class="button primary" href="${call}">${t('Appeler Matthieu','Call Matthieu')}</a></aside>`;
+    const content=a.blocks.map(([heading,p,...items],i)=>section(heading,para(p)+(items.length ? list(items) : ''),'section-'+(i+1))+(i===0?banner:'')).join('');
+    const references=(sources[slug]||[]).map(([label,url])=>link(url,label)).join(' · ');
+    const pos=topic.slugs.indexOf(slug);
+    const related=[1,2].map(offset=>guideBySlug.get(topic.slugs[(pos+offset)%topic.slugs.length])).map(g=>link(local(l,g.paths),g[l].title));
+    const toolLabel={budget:t('Comparer mes deux offres','Compare my two offers'), modeles:t('Calculer le coût mensuel','Calculate monthly costs'),rare:t('Voir les dossiers Doitz','Explore Doitz case files'),securite:t('Voir les vérifications Doitz','See the Doitz checks'),transition:t('Comparer deux offres','Compare two offers')};
+    related.push(link(local(l,toolFor[topic.id]),toolLabel[topic.id]));
     return [a.title,a.lead,head(l,t('Guides d’achat','Buying guides'),a.title,a.lead,{parent:index})+`
       <div class="ed-main wrap ed-reading">
         <nav class="ed-toc" aria-labelledby="sommaire"><h2 id="sommaire">${t('Dans ce guide','In this guide')}</h2><ul>${toc}</ul><a class="ed-link" href="${index}">${t('Tous les guides','All buying guides')}</a></nav>
-        <article class="ed-article">${content}<aside class="ed-next"><h2>${t('Votre projet avec Matthieu','Your purchase with Matthieu')}</h2><p>${a.end}</p><a class="button primary" href="${projectUrl}">${projectLabel}</a></aside></article>
+        <article class="ed-article"><p class="guide-byline">${t('La rédaction Doitz','Doitz editorial team')}</p>${content}
+        ${references?section(t('Sources et documents','Sources and documents'),references):''}
+        ${section(t('Pour aller plus loin','Explore further'),list(related))}
+        <aside class="ed-next"><h2>${t('Qu’aimeriez-vous trouver ?','What are you looking for?')}</h2><p>${a.end||t('Une finition rare, un modèle absent des annonces locales ou une offre à vérifier ? Envoyez vos critères avant notre échange.','Looking for a rare trim, a car unavailable locally or a listing worth checking? Send your requirements before we talk.')}</p><p>${t('Sur les achats accompagnés, Matthieu a constaté 12 à 34 % d’économie face à une offre locale comparable, honoraires et transport déduits. Votre projet se chiffre sur ses propres offres.','On purchases he handled, Matthieu recorded savings of 12–34% against a comparable local offer after fees and transport. Your own comparison will depend on the offers available.')}</p><a class="button primary" href="${projectUrl}">${t('Préparer mon appel gratuit','Prepare my free call')}</a></aside></article>
       </div>`];
   });
 }
@@ -144,10 +185,10 @@ pair(routes.guides,l=>{
   const t=(fr,en)=>pathFor(l,fr,en);
   const title=t('Les guides de l’acheteur automobile','The car buyer’s handbook');
   const lead=t('Quel moteur convient à vos trajets ? Que vérifier sur une annonce ? Combien coûtera la voiture une fois les frais ajoutés ? Retrouvez les guides pour préparer ces décisions avant l’achat.','Which engine suits your driving? What should you check in a listing? How much will the car cost once fees are included? These guides help you work through the decisions before you buy.');
-  const feature=guideBySlug.get('verifier-une-annonce');
+  const feature=guideBySlug.get('economiser-prochaine-voiture');
   const cover=`<a class="ed-feature" href="${local(l,feature.paths)}">
       <img src="/media/real-inspection.webp" alt="" width="1280" height="853">
-      <span class="ed-feature-text"><span>${t('Avant la visite','Before the viewing')}</span><strong>${feature[l].title}</strong></span>
+      <span class="ed-feature-text"><span>${t('Le budget d’achat','The buying budget')}</span><strong>${feature[l].title}</strong></span>
     </a>`;
   const menu=`<nav class="ed-topic-nav" aria-label="${t('Thèmes des guides','Guide topics')}">${topics.map(topic=>`<a href="#${topic.id}">${local(l,topic.title)}</a>`).join('')}</nav>`;
   const sections=topics.map(topic=>{

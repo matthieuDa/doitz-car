@@ -4,7 +4,7 @@ const whatsapp = 'https://wa.me/33781727689';
 const text = {
   fr: {
     lead: 'Qu’attendez-vous de votre prochaine voiture ?',
-    intro: 'Parlez-moi de vos trajets, de votre budget et de ce qui compte pour vous au quotidien. Vous avez déjà repéré une annonce ? Envoyez-moi son lien pour que je puisse la comparer à d’autres offres.',
+    intro: 'Votre budget dépasse 15 000 € ? Pendant notre premier appel de 15 minutes, on précise vos critères, les économies à explorer et les vérifications utiles. Cet échange est gratuit et sans engagement. Vous pouvez aussi m’envoyer votre projet ci-dessous.',
     contact: 'Parler à Matthieu', identity: 'Matthieu Dalle-Berardinelli', role: 'Courtier automobile, fondateur de Doitz',
     next: 'Votre interlocuteur', after: 'Après votre demande', follow: 'Lors de notre premier échange, nous posons les bases de votre cahier des charges. Je vous explique où je chercherais, quels frais pèseraient sur votre achat et combien coûterait mon accompagnement.',
     direct: 'Contacter Matthieu directement', emailLink: 'Écrire par e-mail', message: 'Écrire sur WhatsApp',
@@ -12,7 +12,7 @@ const text = {
     intent: 'Où en êtes-vous ?', listing: 'Faire vérifier une annonce', search: 'Confier ma recherche',
     listingUrl: 'Lien de l’annonce', criteria: 'À quoi vous servira la voiture ?', criteriaHint: 'Par exemple, combien de kilomètres parcourez-vous par an ? Avez-vous besoin de trois vraies places à l’arrière, d’un grand coffre ou d’un équipement précis ?',
     choose: 'Choisir',
-    budget: 'Budget d’achat, frais compris', low: 'Moins de 20 000 €', ranges: ['20 000 à 35 000 €','35 000 à 50 000 €','50 000 à 75 000 €','75 000 € et plus'], unsure: 'Encore à définir',
+    budget: 'Budget d’achat, frais compris', low: 'Plus de 15 000 € et moins de 20 000 €', ranges: ['20 000 à 35 000 €','35 000 à 50 000 €','50 000 à 75 000 €','75 000 € et plus'], unsure: 'Encore à définir',
     when: 'Quand souhaitez-vous acheter ?', timings: ['Dès que je trouve le bon véhicule','Sous 3 mois','Dans 3 à 6 mois','Plus tard, je me renseigne'],
     about: 'Dans quel cadre achetez-vous ?', uses: ['Personnel','Professionnel'],
     name: 'Votre prénom', reply: 'Comment vous joindre ?', email: 'E-mail', phone: 'Téléphone', phoneNumber: 'Numéro de téléphone',
@@ -32,7 +32,7 @@ const text = {
   },
   en: {
     lead: 'What do you need from your next car?',
-    intro: 'Tell me about your driving, your budget and what matters to you day to day. Already found a listing? Send me the link so I can compare it with other offers.',
+    intro: 'Buying above €15,000? Our first 15-minute call is free and carries no obligation. We’ll discuss your must-haves, where there may be savings and what needs checking. You can also send your brief below.',
     contact: 'Talk to Matthieu', identity: 'Matthieu Dalle-Berardinelli', role: 'Car broker and founder of Doitz',
     next: 'Who you’ll talk to', after: 'What happens next', follow: 'On our first call we’ll draw up your buying brief. I’ll explain where I’d look, which costs could affect the deal and what I’d charge to handle the purchase.',
     direct: 'Contact Matthieu directly', emailLink: 'Send an email', message: 'Message on WhatsApp',
@@ -40,7 +40,7 @@ const text = {
     intent: 'Where are you in your search?', listing: 'Check a listing for me', search: 'Find a car for me',
     listingUrl: 'Listing URL', criteria: 'How will you use the car?', criteriaHint: 'For example, how far do you drive each year? Do you need three full seats in the back, space for equipment or a particular feature?',
     choose: 'Select',
-    budget: 'Purchase budget, including fees', low: 'Under €20,000', ranges: ['€20,000–€35,000','€35,000–€50,000','€50,000–€75,000','€75,000 or more'], unsure: 'Still deciding',
+    budget: 'Purchase budget, including fees', low: 'Above €15,000 and below €20,000', ranges: ['€20,000–€35,000','€35,000–€50,000','€50,000–€75,000','€75,000 or more'], unsure: 'Still deciding',
     when: 'When would you like to buy?', timings: ['As soon as I find the right car','Within 3 months','In 3 to 6 months','Later, I’m exploring'],
     about: 'Is this a personal or business purchase?', uses: ['Personal','Business'],
     name: 'Your first name', reply: 'How can I reach you?', email: 'Email', phone: 'Phone', phoneNumber: 'Phone number',
@@ -73,9 +73,9 @@ export function leadPage(lang = 'fr') {
   const language = lang === 'en' ? 'en' : 'fr';
   const t = text[language];
   const native = process.env.NETLIFY === 'true';
-  const budgets = ['under-20k','20-35k','35-50k','50-75k','75k-plus','undecided'].map((value, i) => [value, [t.low, ...t.ranges, t.unsure][i]]);
+  const budgets = ['over-15k-under-20k','20-35k','35-50k','50-75k','75k-plus','undecided'].map((value, i) => [value, [t.low, ...t.ranges, t.unsure][i]]);
   const times = ['ready','3-months','6-months','exploring'].map((value,i) => [value, t.timings[i]]);
-  return `<div class="q-section wrap"><header class="q-header"><div><p class="q-eyebrow">${t.contact}</p><h1>${t.lead}</h1></div><p class="q-intro">${t.intro}</p></header>
+  return `<div class="q-section wrap"><header class="q-header"><div><p class="q-eyebrow">${t.contact}</p><h1>${t.lead}</h1></div><div><p class="q-intro">${t.intro}</p><a class="text-link" href="tel:+33781727689">${language==='fr'?'Appeler Matthieu':'Call Matthieu'} · +33 7 81 72 76 89</a></div></header>
   <div class="q-layout"><div class="q-panel" id="project-panel">
   <form id="project-form" name="doitz-lead" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-transport="${native ? 'netlify' : 'mail'}"${native ? '' : ' hidden'}>
     <input type="hidden" name="form-name" value="doitz-lead"><input type="hidden" name="language" value="${language}">

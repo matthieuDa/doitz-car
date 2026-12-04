@@ -25,6 +25,36 @@ for(const file of pages) {
     await access(path.join(root,m[1],m[1].endsWith('/')?'index.html':'' )).catch(()=>{throw Error(`${pathname} broken link: ${m[1]}`);});
   }
 }
+const articleTitles = new Set();
+const articleDescriptions = new Set();
+for (const prefix of ['', '/en']) {
+  const hubPath = prefix+'/guides/';
+  const hub = await readFile(path.join(root,hubPath,'index.html'),'utf8');
+  const articles = pages.filter(file=>path.dirname(path.dirname(file))===path.join(root,hubPath).replace(/\/$/,''));
+  assert(articles.length>=30,hubPath+' article count');
+  for (const file of articles) {
+    const html = await readFile(file,'utf8');
+    const url = '/'+path.relative(root,path.dirname(file))+'/';
+    const match = html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/);
+    assert(match,url+' structured data missing');
+    const article = JSON.parse(match[1]);
+    assert.equal(article['@type'],'Article');
+    assert.equal(article.mainEntityOfPage,'https://doitz.fr'+url);
+    assert.equal(article.inLanguage,prefix?'en':'fr');
+    assert(!articleTitles.has(article.headline),url+' duplicate headline');
+    assert(!articleDescriptions.has(article.description),url+' duplicate description');
+    articleTitles.add(article.headline);
+    articleDescriptions.add(article.description);
+    assert(hub.includes('href="'+url+'"'),url+' missing from hub');
+    assert(html.includes('class="guide-call"') && html.includes('href="tel:+33781727689"'),url+' call');
+    for (const anchor of html.matchAll(/href="#([^"]+)"/g)) assert(html.includes('id="'+anchor[1]+'"'),url+' fragment '+anchor[1]);
+    const alternateLang = prefix?'fr':'en';
+    const alternate = html.match(new RegExp('<link rel="alternate" hreflang="'+alternateLang+'" href="https://doitz\\.fr([^"]+)"'));
+    assert(alternate,url+' translation');
+    const translated = await readFile(path.join(root,alternate[1],'index.html'),'utf8');
+    assert(translated.includes('hreflang="'+article.inLanguage+'" href="https://doitz.fr'+url+'"'),url+' return translation');
+  }
+}
 const redirects=legacyRedirects(),from=new Set(redirects.map(r=>r.from));
 assert.equal(from.size, redirects.length);
 const old=await readFile(new URL('../public/sitemap.xml',import.meta.url),'utf8');

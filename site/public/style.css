@@ -197,3 +197,5 @@ img { display: block; max-width: 100%; }
 @media(prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+.road-offer { margin-top: .9rem; color: var(--forest); font-size: .9rem; font-weight: 650; }

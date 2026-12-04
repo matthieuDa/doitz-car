@@ -146,3 +146,12 @@
   .ed-topic-nav { display: grid; gap: 0; width: fit-content; }
 }
 @media (max-height: 680px) { .ed-toc { position: static; } }
+
+.guide-byline { margin-bottom: 1.25rem; font-size: .9rem; font-weight: 650; }
+.guide-call { display:flex; align-items:center; justify-content:space-between; gap:1.4rem; margin-block:1rem; padding:1.3rem; background:#e5eadd; border-left:3px solid var(--forest); }
+.guide-call strong { font:600 1.7rem/1.12 var(--display); }
+.guide-call p { margin:.5rem 0 0; line-height:1.5; }
+.guide-call .button { flex-shrink:0; }
+.ed-article .ed-next p + p { margin-top:.8rem; }
+.ed-article .ed-next .button { margin-top:1rem; }
+@media(max-width:850px) { .guide-call { align-items:flex-start; flex-direction:column; } }

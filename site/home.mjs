@@ -1,8 +1,8 @@
 const content = {
   fr: {
     broker: 'Matthieu Dalle-Berardinelli · Courtier automobile', headline: 'La bonne affaire', italic: 'se fait à l’achat.',
-    intro: 'On part de vos trajets et de votre budget. Je compare les annonces, les offres hors marché et les enchères en Europe pour dénicher la meilleure affaire pour vous. Une fois la voiture choisie, je m’occupe de l’achat jusqu’à l’immatriculation.',
-    search: 'Décrire mon projet', listing: 'J’ai une annonce',
+    intro: 'Une finition précise, une boîte rare, un modèle introuvable près de chez vous ? Je pars de vos trajets et de votre budget, puis je cherche en Europe, y compris hors annonces et aux enchères. Avant votre accord, je vérifie le vendeur, la voiture et le coût total.',
+    search: 'Préparer mon appel gratuit', listing: 'J’ai une annonce',
     between: 'à', proof: 'd’économie sur les achats que j’ai accompagnés', basis: 'Par rapport à une offre locale comparable, honoraires et transport déduits.',
     alt: 'Un coupé blanc prend un virage sur une route bordée de pins et de genêts.',
     method: 'La méthode Doitz', sectionTitle: 'Votre cahier des charges', sectionAccent: 'avant la première annonce.',
@@ -10,7 +10,7 @@ const content = {
     checks: [
       ['Choisir les modèles qui vous conviennent', 'Votre usage', 'Vos trajets, les places dont vous avez besoin et vos équipements indispensables guident la sélection. Pour chaque modèle retenu, je regarde le prix d’achat, l’énergie, l’entretien et la fiscalité qui s’applique à votre situation.'],
       ['Dénicher la meilleure offre', 'La recherche', 'Je compare le même véhicule dans plusieurs pays européens, en annonce, auprès de vendeurs qui proposent des voitures hors annonces, ou aux enchères. Une mise à prix est un point de départ. J’intègre les frais de vente et de transport pour savoir jusqu’où il vaut la peine d’enchérir.'],
-      ['Vérifier la voiture avant de signer', 'Votre décision', 'Je vérifie la finition, les équipements, le kilométrage et les justificatifs d’entretien. Vous avez le dossier, le coût d’achat détaillé et les points encore à éclaircir avant de donner votre accord.'],
+      ['Vérifier la voiture avant de signer', 'Votre décision', 'Je recoupe l’identité du vendeur, le numéro de série, les équipements et les justificatifs d’entretien. Vous avez le dossier, le coût d’achat détaillé et les points encore à éclaircir avant de donner votre accord.'],
       ['Gérer l’achat et les démarches', 'Les clés', 'Après votre accord, je gère l’achat, l’importation éventuelle, la livraison et l’immatriculation. Quand il faut réclamer un document ou relancer le transporteur, c’est moi qui passe l’appel.']
     ],
     terms: 'Mon forfait est convenu avant l’achat. Si je négocie un meilleur prix, l’économie vous revient.',
@@ -19,13 +19,13 @@ const content = {
     models: [['MINI Countryman ALL4', 'Trouver un exemplaire en finition Hot Chili sur le marché allemand.'], ['Volvo XC40 Recharge', 'Choisir une électrique pour un usage professionnel.'], ['Fiat 500e', 'Trouver une citadine électrique avec peu de kilomètres.']],
     fieldTitle: 'Laquelle de ces deux offres vaut le coup ?', fieldBody: 'Partez de deux véhicules comparables. Ajoutez au prix les frais de vente, le forfait Doitz et les frais d’immatriculation pour voir l’écart réel à l’achat.',
     local: 'Prix de l’offre locale', abroad: 'Prix de l’autre véhicule', compare: 'Comparer les coûts', running: 'Estimer aussi mon coût d’usage',
-    contactTitle: 'Comment roulez-vous ?', contactCopy: 'Un trajet quotidien, une famille qui s’agrandit, une voiture de société à remplacer… Dites-moi ce qui motive votre achat et ce que vous souhaitez dépenser. On peut commencer même si vous hésitez encore sur le modèle.',
+    contactTitle: 'Parlons de votre prochaine voiture.', contactCopy: 'Votre budget dépasse 15 000 € ? En 15 minutes, on précise les options indispensables et on voit quelles offres comparer pour économiser. Ce premier appel est gratuit et sans engagement.',
     contact: 'Parler à Matthieu', tel: 'Appeler Matthieu', routeAlt: 'Les virages serrés de la route du col du Stelvio en Italie.'
   },
   en: {
     broker: 'Matthieu Dalle-Berardinelli · Car buying agent', headline: 'The time to save', italic: 'is when you buy.',
-    intro: 'We start with how you drive and what you want to spend. I compare advertised cars, off-market offers and auctions across Europe to find the best deal for you. Once you choose a car, I handle the purchase through to registration.',
-    search: 'Tell me about your search', listing: 'I have a listing',
+    intro: 'A particular trim, a rare gearbox or a car you can’t find locally? I start with your driving and budget, then search European listings, private offers and auctions. Before you commit, I check the seller, the car and what you’ll actually pay.',
+    search: 'Prepare my free call', listing: 'I have a listing',
     between: 'to', proof: 'saved on purchases I handled', basis: 'Compared with a similar local offer, after my fee and transport.',
     alt: 'A white sports car takes a bend on a road lined with pine trees and yellow flowers.',
     method: 'The Doitz approach', sectionTitle: 'Your buying brief', sectionAccent: 'comes before the listings.',
@@ -33,7 +33,7 @@ const content = {
     checks: [
       ['Choose cars that fit your life', 'Your brief', 'Your regular journeys, the seats you need and the equipment you care about shape the shortlist. For each model, I look at the purchase price, energy and servicing costs, and how tax affects your budget.'],
       ['Find the best way to buy', 'The search', 'I compare the same car across European markets, from public listings to cars offered privately by sellers and vehicles at auction. For an auction car, I factor in buyer’s fees and transport to work out how high it makes sense to bid.'],
-      ['Check the car before you commit', 'Your decision', 'I check the specification, equipment, mileage and service records. You see the evidence, an itemised purchase cost and any outstanding questions before you give the go-ahead.'],
+      ['Check the car before you commit', 'Your decision', 'I cross-check the seller’s identity, the VIN, the equipment and the service records. You see the evidence, an itemised purchase cost and any outstanding questions before you give the go-ahead.'],
       ['Handle the purchase and paperwork', 'The handover', 'Once you approve the car, I take care of buying it, importing it if needed, arranging delivery and registering it. If a document is missing or the transporter needs chasing, I make the call.']
     ],
     terms: 'We agree my fee before you buy. If I negotiate a better price, you keep the saving.',
@@ -42,7 +42,7 @@ const content = {
     models: [['MINI Countryman ALL4', 'Finding a car in Hot Chili specification on the German market.'], ['Volvo XC40 Recharge', 'Choosing an electric car for business use.'], ['Fiat 500e', 'Finding a low-mileage electric city car.']],
     fieldTitle: 'Which of these two offers is the better buy?', fieldBody: 'Start with two comparable cars. Add any auction fees, the Doitz package and registration costs to see the difference in what you would pay.',
     local: 'Local asking price', abroad: 'Price of the other car', compare: 'Compare costs', running: 'Estimate my running costs',
-    contactTitle: 'How do you use your car?', contactCopy: 'A daily commute, a growing family, a company car due for replacement. Tell me what’s behind your purchase and what you’d like to spend. We can start even if you haven’t settled on a model.',
+    contactTitle: 'How do you use your car?', contactCopy: 'Buying above €15,000? In 15 minutes we can identify your essential options and which offers to compare for savings. The first call is free, with no obligation.',
     contact: 'Talk to Matthieu', tel: 'Call Matthieu', routeAlt: 'Hairpin bends on the road to the Stelvio Pass in Italy.'
   }
 };
@@ -63,7 +63,7 @@ export function home(lang) {
     <div class="road-lead">
       <p class="rubric"><span class="lane-mark" aria-hidden="true"></span>${t.broker}</p>
       <h1 id="cover-title"><span>${t.headline}</span> <em>${t.italic}</em></h1>
-      <p class="road-intro">${t.intro}</p>
+      <p class="road-intro">${t.intro}</p><p class="road-offer">${fr?'Projet de plus de 15 000 € · Premier appel de 15 min sans engagement':'Budget above €15,000 · First 15-minute call with no obligation'}</p>
       <div class="road-actions"><a class="button primary" href="${project}?intent=search">${t.search}</a><a class="quiet-action" href="${project}?intent=listing">${t.listing}</a></div>
     </div>
     <div class="road-visual">

@@ -1,3 +1,4 @@
+import { buyerQuestions } from './buyer-questions.mjs';
 import { decisions } from './decision-guides.mjs';
 
 function guide(slug, englishSlug, intent, fr, en) {
@@ -7,6 +8,7 @@ function guide(slug, englishSlug, intent, fr, en) {
 
 export const guides = [
   ...decisions,
+  ...buyerQuestions,
   guide('verifier-une-annonce','check-a-listing','listing',
     ['Une annonce mérite-t-elle une visite ?','Un prix intéressant justifie un appel. Les documents permettent ensuite de décider si le déplacement vaut la peine.',[
       ['Recouper l’identité du véhicule','Demandez le numéro de série, la première immatriculation, la finition exacte et les options indispensables. Vérifiez la cohérence entre l’annonce, les justificatifs et les photos du véhicule proposé.','Demandez des photos datées des zones d’usure et du tableau de bord.','Faites confirmer par écrit la présence des options importantes.'],
@@ -71,14 +73,16 @@ export const guides = [
       ['Compare over the holding period','Add the delivered purchase cost, finance, insurance, servicing and energy. Deduct a prudent resale value and test different annual mileage assumptions.']],
       'Share the driver’s annual mileage, typical journeys and the company’s budget. Matthieu can compare the models that suit the job.']),
   guide('financement-achat-location','financing-a-purchase','search',
-    ['Comparer comptant, crédit, LOA et LLD','Ramenez chaque offre à la même durée et au même kilométrage avant de comparer les mensualités.',[
+    ['Leasing ou crédit auto : choisir entre LOA, LLD et achat','En France, le leasing regroupe notamment la LOA, qui offre la possibilité de racheter la voiture, et la LLD, qui prévoit sa restitution. Avec un crédit auto, vous financez son achat. Pour choisir, comparez le montant total payé pour le même kilométrage et décidez si vous voulez garder la voiture.',[
       ['Additionner les sommes réellement payées','Relevez le versement initial, le nombre et le montant des échéances, les frais, les services inclus et le kilométrage autorisé. Pour un crédit, utilisez l’échéancier du prêteur.'],
       ['Choisir ce que vous faites à la fin','Pour une location, distinguez restitution et rachat lorsque cette option existe. Ajoutez les frais de restitution ou le prix de l’option selon le scénario. Pour un véhicule qui vous appartient, retranchez une estimation prudente de revente à la même échéance.'],
+      ['Faire le calcul sur un exemple','Exemple fictif pour une LOA sur 36 mois : un premier loyer de 3 000 €, puis 35 loyers de 300 €, représentent 13 500 € versés avant frais. Si vous exercez une option à 12 000 €, le total atteint 25 500 €. Comparez ce scénario à un crédit sur la même voiture, apport et coût total du financement inclus. En restitution, ajoutez plutôt les frais éventuels de remise en état et de dépassement kilométrique.'],
       ['Tester les hypothèses fragiles','Refaites la comparaison avec un kilométrage supérieur, une valeur de revente plus basse et les frais d’assurance et d’entretien réellement à votre charge.']],
       'Indiquez votre enveloppe d’achat ou votre budget mensuel et la durée envisagée.'],
     ['Compare cash, loans and leasing','Use the same holding period and mileage before comparing monthly payments.',[
       ['Add up the payments','Record the upfront amount, number and amount of payments, fees, included services and mileage limit. Use the lender’s actual repayment schedule for a loan.'],
       ['Choose your end position','With a lease, distinguish returning the car from exercising a purchase option where available. Include return costs or the option price. If you own the car at the end, deduct a prudent resale estimate for the same date.'],
+      ['Work through a lease example','In a French lease with a purchase option (LOA), an illustrative first payment of €3,000 followed by 35 payments of €300 gives €13,500 over 36 months before fees. Exercising a €12,000 option brings the total to €25,500. Compare this with buying on credit including deposit and finance costs. For a return scenario, add potential excess-mileage and condition charges instead. A French LLD is a long-term rental with return at the end.'],
       ['Test the uncertain costs','Recalculate with extra mileage, a lower resale value and the insurance and servicing costs you would pay yourself.']],
       'Share your purchase or monthly budget and the period you have in mind.']),
   guide('documents-import-ue','eu-import-documents','listing',
